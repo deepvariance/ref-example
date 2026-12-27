@@ -1,0 +1,33 @@
+name: Trial of touchdown ref
+on:
+  push:
+    branches: [trial]
+permissions:
+  contents: read
+jobs:
+  trial:
+    name: ${{ matrix.p.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        p:
+          - {"name": "kjd/idna", "id": "kjd-idna", "beam": false}
+          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false}
+          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false}
+          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false}
+          - {"name": "rails/thor", "id": "rails-thor", "beam": false}
+          - {"name": "spatie/url", "id": "spatie-url", "beam": false}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        if: matrix.p.beam
+        with: { otp-version: '27', elixir-version: '1.18' }
+      - run: bash trial/setup.sh
+      - run: python3 -I trial/run.py "$NAME"
+        env: { NAME: '${{ matrix.p.name }}' }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: '${{ matrix.p.id }}', path: out }

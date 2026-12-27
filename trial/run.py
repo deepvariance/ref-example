@@ -1,0 +1,116 @@
+"""One project: its own test command before and after a change, and what `touchdown ref` says."""
+import glob, json, os, pathlib, re, signal, subprocess, sys, time
+
+BEGAN = time.time()
+LAST = 12.5 * 60  # seconds. After that no new step starts.
+here = pathlib.Path(__file__).resolve().parent
+p = next(x for x in json.load(open(here / "projects.json")) if x["name"] == sys.argv[1])
+out = here.parent / "out"
+out.mkdir(exist_ok=True)
+home = pathlib.Path.home()
+touchdown = next(str(f) for f in (home / "td").rglob("touchdown") if f.is_file())
+root = home / "work-on" / p["name"].split("/")[1]
+
+# As on a developer's computer: nothing in the environment says that this is a runner.
+env = {k: v for k, v in os.environ.items() if not re.match(r"GITHUB_|ACTIONS_|RUNNER_|CI$|NAME$", k)}
+node = sorted(glob.glob("/opt/hostedtoolcache/node/24.*/x64/bin"))
+env["PATH"] = ":".join([str(home / ".local/bin"), str(home / "gems/bin")] + node[-1:] + [env["PATH"]])
+env["GEM_HOME"] = str(home / "gems")
+env["NPM_CONFIG_PREFIX"] = str(home / ".local")
+env["TOUCHDOWN_HOME"] = str(home / "td-home")
+done = []
+
+
+def sh(line, name, limit=420, merge=True):
+    """Exit code, output and seconds. The output goes to a file, never to the runner's log."""
+    limit = max(30, min(limit, LAST + 60 - (time.time() - BEGAN)))
+    start = time.time()
+    with open(out / f"{name}.txt", "wb") as f:
+        err = subprocess.STDOUT if merge else open(out / f"{name}.err.txt", "wb")
+        c = subprocess.Popen(["bash", "-c", line], cwd=root, env=env, stdout=f, stderr=err,
+                             stdin=subprocess.DEVNULL, start_new_session=True)
+        try:
+            code = c.wait(limit)
+        except subprocess.TimeoutExpired:
+            os.killpg(c.pid, signal.SIGKILL)
+            c.wait()
+            code = "time"
+    return code, (out / f"{name}.txt").read_text(errors="replace"), round(time.time() - start, 1)
+
+
+def note(**k):
+    done.append(k)
+    with open(out / "result.json", "w") as f:
+        json.dump({"project": p["name"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "steps": done},
+                  f, indent=1)
+    print(json.dumps(k)[:3000], flush=True)
+
+
+def git(*a):
+    return subprocess.run(["git", "-c", "user.name=trial", "-c", "user.email=trial@example.com", *a],
+                          cwd=root, env=env, check=True, capture_output=True, text=True).stdout
+
+
+def change(kind):
+    f = root / p["file"]
+    t = f.read_bytes().decode()
+    if kind == "note":
+        t = t + ("" if t.endswith("\n") else "\n") + p["note"] + "\n"
+    else:
+        old, new = p[kind]
+        if old not in t:
+            raise SystemExit(f"{old!r} is not in {p['file']}")
+        t = t.replace(old, new, 1)
+    f.write_bytes(t.encode())
+
+
+def late():
+    return time.time() - BEGAN > LAST
+
+
+def case(name, expect, since=None):
+    if late():
+        return note(case=name, skipped="no time left")
+    code, _, s = sh(p["truth"], f"{name}-own")
+    note(case=name, expect=expect, own_exit=code, own_seconds=s)
+    if late():
+        return note(case=name, skipped="no time left for ref")
+    more = f" --since {since}" if since else ""
+    for how, extra in (("auto", ""), ("check", f" --check '{p['truth']}'")):
+        code, text, s = sh(f"{touchdown} ref --json{more}{extra}", f"{name}-ref-{how}", merge=False)
+        lines = [l for l in text.splitlines() if l.startswith("{")]
+        verdict = json.loads(lines[-1]) if lines and code != "time" else {"verdict": "none"}
+        note(case=name, expect=expect, how=how, exit=code, seconds_all=s, ref=verdict)
+        # With the project's own command only if Touchdown chose another one, or none.
+        if verdict.get("check") == p["truth"] or late():
+            break
+
+
+root.mkdir(parents=True)
+git("init", "-q", "-b", "main")
+git("fetch", "-q", "--depth=1", f"https://github.com/{p['name']}", p["sha"])
+git("reset", "-q", "--hard", p["sha"])
+code, text, s = sh(p["setup"], "setup")
+note(step="setup", exit=code, seconds=s, status=git("status", "--porcelain")[:500])
+if code != 0:
+    raise SystemExit("setup failed: " + json.dumps(text[-1500:]))
+code, text, s = sh(p["truth"], "untouched-own")
+note(step="untouched", own_exit=code, seconds=s, status=git("status", "--porcelain")[:500], tail=text[-600:])
+
+# A: a comment, not committed.
+change("note")
+case("A-harmless", "touchdown" if code == 0 else "failed_before")
+git("checkout", "-q", "--", p["file"])
+# B: one line broken, not committed.
+change("b1")
+case("B-broken", "no_good")
+# C: the break is committed, then a comment. The test failed before the change.
+git("commit", "-q", "--no-verify", "-m", "A line that breaks a test", "--", p["file"])
+change("note")
+case("C-failed-before", "failed_before")
+# D: on top of it another break, committed, and compared as on a pull request.
+if p["b2"]:
+    git("checkout", "-q", "--", p["file"])
+    change("b2")
+    git("commit", "-q", "--no-verify", "-m", "Another one", "--", p["file"])
+    case("D-one-more", "no_good", since="HEAD~1")

@@ -1,0 +1,559 @@
+[
+ {
+  "name": "pallets/click",
+  "sha": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "lang": "Python, pytest",
+  "file": "src/click/types.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "        if not self.case_sensitive:",
+   "        if self.case_sensitive:"
+  ],
+  "b2": [
+   "return (rv or \"\").split(self.envvar_list_splitter)",
+   "return [rv or \"\"]"
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . pytest",
+  "truth": ".venv/bin/python -m pytest -q"
+ },
+ {
+  "name": "psf/requests",
+  "sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+  "lang": "Python, pytest",
+  "file": "src/requests/utils.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "max(0, total_length - current_position)",
+   "max(0, total_length + current_position)"
+  ],
+  "b2": [
+   "name[0] != \"<\"",
+   "name[0] == \"<\""
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
+  "truth": ".venv/bin/python -m pytest -q"
+ },
+ {
+  "name": "kjd/idna",
+  "sha": "cb49ceaf1293768c75fb9489befcafaaa327d89a",
+  "lang": "Python, pytest",
+  "file": "idna/core.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "return s.encode(\"punycode\")",
+   "return s.encode(\"utf-8\")"
+  ],
+  "b2": [
+   "return intranges_contain(ord(cp), idnadata.scripts[script])",
+   "return not intranges_contain(ord(cp), idnadata.scripts[script])"
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . pytest hypothesis",
+  "truth": ".venv/bin/python -m pytest -q"
+ },
+ {
+  "name": "python-attrs/attrs",
+  "sha": "7bfc49e9b22d5ba25b6e429524c3d49fee27cb36",
+  "lang": "Python, pytest",
+  "file": "src/attr/converters.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "\"t\", \"yes\", \"y\"",
+   "\"t\", \"y\""
+  ],
+  "b2": [
+   "return default.factory()",
+   "return default.factory"
+  ],
+  "setup": "export SETUPTOOLS_SCM_PRETEND_VERSION=26.1.0; python3 -m venv .venv && .venv/bin/pip install -q -e . cloudpickle hypothesis pympler pytest 'pytest-xdist[psutil]'",
+  "truth": ".venv/bin/python -m pytest -q"
+ },
+ {
+  "name": "pallets/flask",
+  "sha": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "lang": "Python, pytest",
+  "file": "src/flask/helpers.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "return val.lower() in (\"0\", \"false\", \"no\")",
+   "return val.lower() in (\"0\", \"no\")"
+  ],
+  "b2": [
+   "return current_app.response_class()",
+   "return None"
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . asgiref greenlet pytest python-dotenv",
+  "truth": ".venv/bin/python -m pytest -q"
+ },
+ {
+  "name": "expressjs/express",
+  "sha": "cf6722bf89a86905281d9160b6482e08166b5ef0",
+  "lang": "JavaScript, mocha",
+  "file": "lib/request.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "return this.protocol === 'https'",
+   "return this.protocol === 'http'"
+  ],
+  "b2": [
+   "if (!range) return;",
+   "if (range) return;"
+  ],
+  "setup": "npm install --no-audit --no-fund",
+  "truth": "npm test"
+ },
+ {
+  "name": "tj/commander.js",
+  "sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721",
+  "lang": "JavaScript, node:test",
+  "file": "lib/suggestSimilar.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "const maxDistance = 3;",
+   "const maxDistance = 1;"
+  ],
+  "b2": [
+   "candidates.length === 0) return '';",
+   "candidates.length === 0) return 'x';"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test"
+ },
+ {
+  "name": "immerjs/immer",
+  "sha": "1d7a9ad7eeb4b4d2c6d3dcb872a3426f174194ac",
+  "lang": "TypeScript, vitest, yarn",
+  "file": "src/utils/common.ts",
+  "note": "// A harmless note.",
+  "b1": [
+   "return x !== 0 || 1 / x === 1 / y",
+   "return true"
+  ],
+  "b2": [
+   "die(15, value)",
+   "die(14, value)"
+  ],
+  "setup": "yarn install --frozen-lockfile",
+  "truth": "yarn test"
+ },
+ {
+  "name": "pmndrs/zustand",
+  "sha": "599b8d288c51ce2b395bbeb27f2f6f53bef2fbc9",
+  "lang": "TypeScript, vitest, pnpm",
+  "file": "src/vanilla/shallow.ts",
+  "note": "// A harmless note.",
+  "b1": [
+   "if (mapA.size !== mapB.size) {",
+   "if (mapA.size < mapB.size) {"
+  ],
+  "b2": [
+   "return !!nextA.done && !!nextB.done",
+   "return !!nextA.done"
+  ],
+  "setup": "npm install -g pnpm@11.3.0 && pnpm install --frozen-lockfile",
+  "truth": "pnpm test"
+ },
+ {
+  "name": "chalk/chalk",
+  "sha": "47fc05abd46171b235e24174cd2dba83d25bf037",
+  "lang": "JavaScript, xo and ava",
+  "file": "source/utilities.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "string.slice(endIndex, index) + substring + postfix",
+   "string.slice(endIndex, index) + postfix"
+  ],
+  "b2": null,
+  "setup": "npm install --no-audit --no-fund",
+  "truth": "npm test"
+ },
+ {
+  "name": "fastify/fastify-cors",
+  "sha": "6fd2bee30a118bf77a6177bcb9407c769dfaae92",
+  "lang": "JavaScript, node:test and c8",
+  "file": "vary.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "'Fieldname contains invalid characters.'",
+   "'Fieldname is wrong.'"
+  ],
+  "b2": [
+   "header = header.trim().toLowerCase()",
+   "header = header.trim()"
+  ],
+  "setup": "npm install --no-audit --no-fund",
+  "truth": "npm test"
+ },
+ {
+  "name": "unjs/ufo",
+  "sha": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+  "lang": "TypeScript, vitest, pnpm",
+  "file": "src/utils.ts",
+  "note": "// A harmless note.",
+  "b1": [
+   "return input.startsWith(\"/\");",
+   "return input.startsWith(\"//\");"
+  ],
+  "b2": [
+   "return input.endsWith(\"/\") ? input : input + \"/\";",
+   "return input + \"/\";"
+  ],
+  "setup": "npm install -g pnpm@10 && pnpm install --frozen-lockfile",
+  "truth": "pnpm test"
+ },
+ {
+  "name": "dtolnay/anyhow",
+  "sha": "c89c9b82b155f701a20eb4a9d3609ad09df5a62f",
+  "lang": "Rust",
+  "file": "src/chain.rs",
+  "note": "// A harmless note.",
+  "b1": [
+   "len += 1;",
+   "len += 2;"
+  ],
+  "b2": [
+   "let last = rest.next_back();",
+   "let last = rest.next();"
+  ],
+  "setup": "true",
+  "truth": "cargo test"
+ },
+ {
+  "name": "serde-rs/json",
+  "sha": "fb0e0849a5f39efdf2847519d762fd130ec9f290",
+  "lang": "Rust",
+  "file": "src/number.rs",
+  "note": "// A harmless note.",
+  "b1": [
+   "N::NegInt(_) => true,",
+   "N::NegInt(_) => false,"
+  ],
+  "b2": [
+   "N::PosInt(n) => Some(n as f64),",
+   "N::PosInt(_) => Some(0.0),"
+  ],
+  "setup": "true",
+  "truth": "cargo test"
+ },
+ {
+  "name": "BurntSushi/ripgrep",
+  "sha": "669cb4c755db20b26c3af3d923c042ae224c7496",
+  "lang": "Rust, workspace",
+  "file": "crates/cli/src/human.rs",
+  "note": "// A harmless note.",
+  "b1": [
+   "\"M\" => value.checked_mul(1 << 20),",
+   "\"M\" => value.checked_mul(1 << 10),"
+  ],
+  "b2": [
+   "\"G\" => value.checked_mul(1 << 30),",
+   "\"G\" => value.checked_mul(1 << 20),"
+  ],
+  "setup": "true",
+  "truth": "cargo test --workspace"
+ },
+ {
+  "name": "gorilla/mux",
+  "sha": "b4617d0b9670ad14039b2739167fd35a60f557c5",
+  "lang": "Go",
+  "file": "mux.go",
+  "note": "// A harmless note.",
+  "b1": [
+   "if match.MatchErr == ErrMethodMismatch {",
+   "if match.MatchErr != ErrMethodMismatch {"
+  ],
+  "b2": [
+   "if !r.skipClean {",
+   "if r.skipClean {"
+  ],
+  "setup": "true",
+  "truth": "go test ./..."
+ },
+ {
+  "name": "spf13/cobra",
+  "sha": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+  "lang": "Go",
+  "file": "args.go",
+  "note": "// A harmless note.",
+  "b1": [
+   "if len(args) < n {",
+   "if len(args) <= n {"
+  ],
+  "b2": [
+   "if !stringInSlice(v, validArgs) {",
+   "if stringInSlice(v, validArgs) {"
+  ],
+  "setup": "true",
+  "truth": "go test ./..."
+ },
+ {
+  "name": "gin-gonic/gin",
+  "sha": "04a1c26cc50a5d0c8528f44340e3425257c89d76",
+  "lang": "Go",
+  "file": "utils.go",
+  "note": "// A harmless note.",
+  "b1": [
+   "if char == ' ' || char == ';' {",
+   "if char == ' ' {"
+  ],
+  "b2": [
+   "if custom != nil {",
+   "if custom == nil {"
+  ],
+  "setup": "true",
+  "truth": "go test ./..."
+ },
+ {
+  "name": "apache/commons-cli",
+  "sha": "d74613321325f6081fa0206c4ab608ab65d80e2e",
+  "lang": "Java, Maven",
+  "file": "src/main/java/org/apache/commons/cli/Util.java",
+  "note": "// A harmless note.",
+  "b1": [
+   "return str.substring(2);",
+   "return str.substring(1);"
+  ],
+  "b2": [
+   "return str.substring(1, length - 1);",
+   "return str;"
+  ],
+  "setup": "true",
+  "truth": "mvn -q test"
+ },
+ {
+  "name": "jhy/jsoup",
+  "sha": "5e3c2843106967cba8ac1b12e6f821518fb2f5d2",
+  "lang": "Java, Maven",
+  "file": "src/main/java/org/jsoup/internal/StringUtil.java",
+  "note": "// A harmless note.",
+  "b1": [
+   "return padding(width, 30);",
+   "return padding(width, 20);"
+  ],
+  "b2": [
+   "            return true;",
+   "            return false;"
+  ],
+  "setup": "true",
+  "truth": "mvn -q test"
+ },
+ {
+  "name": "hamcrest/JavaHamcrest",
+  "sha": "68984b85e869df6a888fffcad87e4b676a8fc0ac",
+  "lang": "Java, Gradle",
+  "file": "hamcrest/src/main/java/org/hamcrest/core/IsNot.java",
+  "note": "// A harmless note.",
+  "b1": [
+   "appendText(\"not \")",
+   "appendText(\"isnt \")"
+  ],
+  "b2": [
+   "return !matcher.matches(arg);",
+   "return matcher.matches(arg);"
+  ],
+  "setup": "true",
+  "truth": "./gradlew test"
+ },
+ {
+  "name": "rack/rack",
+  "sha": "e1f22fdbe99afd2126b6fbf05bb12399359574b7",
+  "lang": "Ruby, minitest",
+  "file": "lib/rack/utils.rb",
+  "note": "# A harmless note.",
+  "b1": [
+   "\"#{escape(k)}=#{escape(v)}\"",
+   "\"#{escape(k)}=#{v}\""
+  ],
+  "b2": [
+   "if v.class == Array",
+   "if v.class == Hash"
+  ],
+  "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
+  "truth": "bundle exec rake test"
+ },
+ {
+  "name": "lostisland/faraday",
+  "sha": "06fb85cb1f631cc6d43f4846277277ea307dbf15",
+  "lang": "Ruby, RSpec",
+  "file": "lib/faraday/utils.rb",
+  "note": "# A harmless note.",
+  "b1": [
+   "@default_space_encoding ||= '+'",
+   "@default_space_encoding ||= '%20'"
+  ],
+  "b2": null,
+  "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
+  "truth": "bundle exec rspec"
+ },
+ {
+  "name": "rails/thor",
+  "sha": "6a680f2f929cc24d61b81197e113066aa18c8fbb",
+  "lang": "Ruby, RSpec",
+  "file": "lib/thor/util.rb",
+  "note": "# A harmless note.",
+  "b1": [
+   "return str.downcase if str =~",
+   "return str if str =~"
+  ],
+  "b2": [
+   "return str if str !~ /_/",
+   "return str.downcase if str !~ /_/"
+  ],
+  "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
+  "truth": "bundle exec rspec"
+ },
+ {
+  "name": "ruby-i18n/i18n",
+  "sha": "8beba78761637f6677fa94e26e19b50790161f78",
+  "lang": "Ruby, minitest",
+  "file": "lib/i18n/utils.rb",
+  "note": "# A harmless note.",
+  "b1": [
+   "value.map { |e| deep_symbolize_keys_in_object(e) }",
+   "value"
+  ],
+  "b2": [
+   "deep_merge(this_val, other_val, &block)",
+   "other_val"
+  ],
+  "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
+  "truth": "bundle exec rake test"
+ },
+ {
+  "name": "Seldaek/monolog",
+  "sha": "e371dd283fca4d46506428fef72ba85f49b60530",
+  "lang": "PHP, PHPUnit",
+  "file": "src/Monolog/Utils.php",
+  "note": "// A harmless note.",
+  "b1": [
+   "substr($class, 0, $pos + 10)",
+   "substr($class, 0, $pos + 5)"
+  ],
+  "b2": [
+   "return $parent . '@anonymous';",
+   "return $parent;"
+  ],
+  "setup": "composer install --no-interaction --no-progress --quiet",
+  "truth": "vendor/bin/phpunit"
+ },
+ {
+  "name": "nikic/PHP-Parser",
+  "sha": "95d3450d7b8421795182fb4e310aa3c949423fa7",
+  "lang": "PHP, PHPUnit",
+  "file": "lib/PhpParser/Node/Name.php",
+  "note": "// A harmless note.",
+  "b1": [
+   "return \\explode('\\\\', $this->name);",
+   "return [$this->name];"
+  ],
+  "b2": [
+   "return false === \\strpos(",
+   "return false !== \\strpos("
+  ],
+  "setup": "composer install --no-interaction --no-progress --quiet",
+  "truth": "vendor/bin/phpunit"
+ },
+ {
+  "name": "spatie/url",
+  "sha": "d13459ce256bfd55ba7b8458f56915a8a7f2bbdf",
+  "lang": "PHP, Pest",
+  "file": "src/QueryParameterBag.php",
+  "note": "// A harmless note.",
+  "b1": [
+   "PHP_QUERY_RFC3986",
+   "PHP_QUERY_RFC1738"
+  ],
+  "b2": [
+   "return array_key_exists($key, $this->parameters);",
+   "return true;"
+  ],
+  "setup": "composer install --no-interaction --no-progress --quiet",
+  "truth": "vendor/bin/pest"
+ },
+ {
+  "name": "elixir-plug/plug",
+  "sha": "41d2f0f9b4e73d63f1186f5eebac1cd81d8e91a9",
+  "lang": "Elixir",
+  "file": "lib/plug/router/utils.ex",
+  "note": "# A harmless note.",
+  "b1": [
+   "to_string |> String.upcase()",
+   "to_string |> String.downcase()"
+  ],
+  "b2": [
+   "quote do: unquote(host) <> _",
+   "quote do: unquote(host)"
+  ],
+  "setup": "mix local.hex --force >/dev/null; mix local.rebar --force >/dev/null; mix deps.get",
+  "truth": "mix test",
+  "beam": true
+ },
+ {
+  "name": "dashbitco/nimble_options",
+  "sha": "7e3f8737e80cc7c76c36c3e9932c63dbce2e8229",
+  "lang": "Elixir",
+  "file": "lib/nimble_options.ex",
+  "note": "# A harmless note.",
+  "b1": [
+   "structured_error_tuple(key, value, \"integer\", redact)",
+   "structured_error_tuple(key, value, \"number\", redact)"
+  ],
+  "b2": [
+   "structured_error_tuple(key, value, \"atom\", redact)",
+   "structured_error_tuple(key, value, \"word\", redact)"
+  ],
+  "setup": "mix local.hex --force >/dev/null; mix local.rebar --force >/dev/null; mix deps.get",
+  "truth": "mix test",
+  "beam": true
+ },
+ {
+  "name": "ardalis/GuardClauses",
+  "sha": "7a5cbc075fe80066682359b2d086ad3b86864c44",
+  "lang": "C#, xUnit",
+  "file": "src/GuardClauses/GuardAgainstNegativeExtensions.cs",
+  "note": "// A harmless note.",
+  "b1": [
+   "if (input.CompareTo(default(T)) <= 0)",
+   "if (input.CompareTo(default(T)) < 0)"
+  ],
+  "b2": [
+   "if (input.CompareTo(default(T)) < 0)",
+   "if (input.CompareTo(default(T)) > 0)"
+  ],
+  "setup": "dotnet restore",
+  "truth": "dotnet test"
+ },
+ {
+  "name": "DaveGamble/cJSON",
+  "sha": "c859b25da02955fef659d658b8f324b5cde87be3",
+  "lang": "C, CMake",
+  "file": "cJSON.c",
+  "note": "/* A harmless note. */",
+  "b1": [
+   "return tolower(*string1) - tolower(*string2);",
+   "return tolower(*string1) + tolower(*string2);"
+  ],
+  "b2": [
+   "return '.';",
+   "return ',';"
+  ],
+  "setup": "cmake -S . -B build && cmake --build build",
+  "truth": "cmake --build build && ctest --test-dir build --output-on-failure"
+ },
+ {
+  "name": "apple/swift-algorithms",
+  "sha": "87e50f483c54e6efd60e885f7f5aa946cee68023",
+  "lang": "Swift",
+  "file": "Sources/Algorithms/MinMax.swift",
+  "note": "// A harmless note.",
+  "b1": [
+   "guard count > 0 else {",
+   "guard count > 1 else {"
+  ],
+  "b2": [
+   "guard count > 0 else {",
+   "guard count > 1 else {"
+  ],
+  "setup": "true",
+  "truth": "swift test"
+ }
+]
