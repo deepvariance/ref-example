@@ -1,0 +1,13 @@
+name: Ref
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  ref:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 2, persist-credentials: false }
+      - uses: deepvariance/touchdown@v0.7.0
+        with:
+          check: npm test
