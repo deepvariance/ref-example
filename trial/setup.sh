@@ -1,5 +1,5 @@
 #!/bin/bash
-# The sandbox, as Touchdown's own action sets it up, and Touchdown v0.7.1 from its release.
+# The sandbox, as Touchdown's own action sets it up, Touchdown v0.7.1 from its release, and the new build.
 set -euo pipefail
 mkdir -p out
 if ! command -v bwrap >/dev/null; then
@@ -15,3 +15,7 @@ curl -sSfL https://github.com/deepvariance/touchdown/releases/download/v0.7.1/to
 echo "fd880e58c78953400cd56b6d05bebfb9bc35c2308f88a190e67930af447121d0  $RUNNER_TEMP/td.tar.gz" | sha256sum -c
 tar -xzf "$RUNNER_TEMP/td.tar.gz" -C "$HOME/td"
 find "$HOME/td" -name touchdown -type f -exec "{}" --version \;
+mkdir -p "$HOME/td-new"
+install -m 755 new/touchdown "$HOME/td-new/touchdown"
+sha256sum "$HOME/td-new/touchdown"
+"$HOME/td-new/touchdown" --version

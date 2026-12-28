@@ -18,21 +18,6 @@
   "key": "pallets/click"
  },
  {
-  "name": "psf/requests",
-  "sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
-  "lang": "Python, pytest",
-  "file": "src/requests/utils.py",
-  "note": "# A harmless note.",
-  "b1": [
-   "name[0] != \"<\"",
-   "name[0] == \"<\""
-  ],
-  "b2": null,
-  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
-  "truth": ".venv/bin/python -m pytest -q",
-  "key": "psf/requests"
- },
- {
   "name": "kjd/idna",
   "sha": "cb49ceaf1293768c75fb9489befcafaaa327d89a",
   "lang": "Python, pytest",
@@ -168,7 +153,10 @@
    "string.slice(endIndex, index) + substring + postfix",
    "string.slice(endIndex, index) + postfix"
   ],
-  "b2": null,
+  "b2": [
+   "endIndex = index + 1;",
+   "endIndex = index + 2;"
+  ],
   "setup": "npm install --no-audit --no-fund",
   "truth": "npm test",
   "key": "chalk/chalk"
@@ -371,7 +359,8 @@
   ],
   "setup": "true",
   "truth": "./gradlew test",
-  "key": "hamcrest/JavaHamcrest"
+  "key": "hamcrest/JavaHamcrest",
+  "full": "./gradlew test --continue"
  },
  {
   "name": "rack/rack",
@@ -389,7 +378,8 @@
   ],
   "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
   "truth": "bundle exec rake test",
-  "key": "rack/rack"
+  "key": "rack/rack",
+  "check": "bundle exec rake test"
  },
  {
   "name": "lostisland/faraday",
@@ -401,7 +391,10 @@
    "@default_space_encoding ||= '+'",
    "@default_space_encoding ||= '%20'"
   ],
-  "b2": null,
+  "b2": [
+   "NestedParamsEncoder.encode(params)",
+   "FlatParamsEncoder.encode(params)"
+  ],
   "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
   "truth": "bundle exec rspec",
   "key": "lostisland/faraday"
@@ -417,8 +410,8 @@
    "return str if str =~"
   ],
   "b2": [
-   "return str if str !~ /_/",
-   "return str.downcase if str !~ /_/"
+   "if namespace.include?(\":\")",
+   "if namespace.include?(\";\")"
   ],
   "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
   "truth": "bundle exec rspec",
@@ -563,8 +556,8 @@
    "return NULL;"
   ],
   "b2": [
-   "return item->valuedouble;",
-   "return 0;"
+   "item->type = cJSON_NULL;",
+   "item->type = cJSON_False;"
   ],
   "setup": "cmake -S . -B build && cmake --build build",
   "truth": "cmake --build build && ctest --test-dir build --output-on-failure",
@@ -595,12 +588,12 @@
   "file": "src/flask/helpers.py",
   "note": "# A harmless note.",
   "b1": [
-   "return val.lower() in (\"0\", \"false\", \"no\")",
-   "return val.lower() in (\"0\", \"no\")"
-  ],
-  "b2": [
    "return current_app.response_class()",
    "return None"
+  ],
+  "b2": [
+   "return bool(val and",
+   "return not bool(val and"
   ],
   "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . asgiref greenlet 'pytest<9' python-dotenv",
   "truth": ".venv/bin/python -m pytest -q",
@@ -616,10 +609,7 @@
    "escaped.push('[');",
    "escaped.push('(');"
   ],
-  "b2": [
-   "escaped.push(']');",
-   "escaped.push(')');"
-  ],
+  "b2": null,
   "setup": "true",
   "truth": "cargo test --workspace",
   "key": "BurntSushi/ripgrep-globset"
@@ -640,7 +630,8 @@
   ],
   "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . nose2 setuptools",
   "truth": ".venv/bin/nose2",
-  "key": "gruns/furl"
+  "key": "gruns/furl",
+  "check": ".venv/bin/nose2"
  },
  {
   "name": "ljharb/qs",
@@ -650,7 +641,7 @@
   "note": "// A harmless note.",
   "b1": [
    "return String(index) === key && index >= 0;",
-   "return false;"
+   "return String(index) === key && index > 0;"
   ],
   "b2": [
    "if (String(num) === keys[i] && num > max) {",
@@ -717,7 +708,8 @@
   "truth": "cargo test --workspace",
   "key": "BurntSushi/ripgrep-hidden",
   "full": "cargo test --workspace --no-fail-fast",
-  "b2file": "crates/cli/src/human.rs"
+  "b2file": "crates/cli/src/human.rs",
+  "check": "cargo test --workspace"
  },
  {
   "name": "iamkun/dayjs",
@@ -736,7 +728,8 @@
   "setup": "npm ci --no-audit --no-fund",
   "truth": "npx jest",
   "key": "iamkun/dayjs-jest",
-  "full": "npx jest"
+  "full": "npx jest",
+  "check": "npx jest"
  },
  {
   "name": "spf13/cobra",
@@ -749,12 +742,121 @@
    "if len(args) <= n {"
   ],
   "b2": [
-   "if len(s) > 60 && !strings.Contains(s, \"\\n\") {",
-   "if len(s) > 6 && !strings.Contains(s, \"\\n\") {"
+   "buf.WriteString(\"### Options\\n\\n```\\n\")",
+   "buf.WriteString(\"### Choices\\n\\n```\\n\")"
   ],
   "setup": "true",
   "truth": "go test ./...",
   "key": "spf13/cobra-two-packages",
-  "b2file": "doc/util.go"
+  "b2file": "doc/md_docs.go"
+ },
+ {
+  "name": "DaveGamble/cJSON",
+  "sha": "c859b25da02955fef659d658b8f324b5cde87be3",
+  "lang": "C, CMake",
+  "file": "cJSON.c",
+  "note": "/* A harmless note. */",
+  "b1": [
+   "return item->valuestring;",
+   "return NULL;"
+  ],
+  "b2": [
+   "item->type = cJSON_NULL;",
+   "item->type = cJSON_False;"
+  ],
+  "setup": "true",
+  "truth": "cmake -S . -B /tmp/cj >/dev/null && cmake --build /tmp/cj && ctest --test-dir /tmp/cj --output-on-failure",
+  "key": "DaveGamble/cJSON-no-build"
+ },
+ {
+  "name": "DaveGamble/cJSON",
+  "sha": "c859b25da02955fef659d658b8f324b5cde87be3",
+  "lang": "C, CMake",
+  "file": "cJSON.c",
+  "note": "/* A harmless note. */",
+  "b1": [
+   "return item->valuestring;",
+   "return item->valuestring"
+  ],
+  "b2": null,
+  "setup": "cmake -S . -B build && cmake --build build",
+  "truth": "cmake --build build && ctest --test-dir build --output-on-failure",
+  "key": "DaveGamble/cJSON-syntax"
+ },
+ {
+  "name": "psf/requests",
+  "sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+  "lang": "Python, pytest",
+  "file": "src/requests/utils.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "name[0] != \"<\"",
+   "name[0] == \"<\""
+  ],
+  "b2": [
+   "return \"ISO-8859-1\"",
+   "return \"ISO-8859-2\""
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
+  "truth": ".venv/bin/python -m pytest -q",
+  "key": "psf/requests-A",
+  "only": "A"
+ },
+ {
+  "name": "psf/requests",
+  "sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+  "lang": "Python, pytest",
+  "file": "src/requests/utils.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "name[0] != \"<\"",
+   "name[0] == \"<\""
+  ],
+  "b2": [
+   "return \"ISO-8859-1\"",
+   "return \"ISO-8859-2\""
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
+  "truth": ".venv/bin/python -m pytest -q",
+  "key": "psf/requests-B",
+  "only": "B"
+ },
+ {
+  "name": "psf/requests",
+  "sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+  "lang": "Python, pytest",
+  "file": "src/requests/utils.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "name[0] != \"<\"",
+   "name[0] == \"<\""
+  ],
+  "b2": [
+   "return \"ISO-8859-1\"",
+   "return \"ISO-8859-2\""
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
+  "truth": ".venv/bin/python -m pytest -q",
+  "key": "psf/requests-C",
+  "only": "C"
+ },
+ {
+  "name": "psf/requests",
+  "sha": "6e83187b8feb273ed4c6cdab5efd8d54901dfab3",
+  "lang": "Python, pytest",
+  "file": "src/requests/utils.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "name[0] != \"<\"",
+   "name[0] == \"<\""
+  ],
+  "b2": [
+   "return \"ISO-8859-1\"",
+   "return \"ISO-8859-2\""
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
+  "truth": ".venv/bin/python -m pytest -q",
+  "key": "psf/requests-D",
+  "only": "D"
  }
 ]

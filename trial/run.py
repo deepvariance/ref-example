@@ -9,7 +9,8 @@ out = here.parent / "out"
 out.mkdir(exist_ok=True)
 home = pathlib.Path.home()
 touchdown = next(str(f) for f in (home / "td").rglob("touchdown") if f.is_file())
-VERSION = subprocess.run([touchdown, "--version"], capture_output=True, text=True).stdout.strip()
+ROUND = int(sys.argv[2])
+PROGRAMS = {"old": touchdown, "new": str(home / "td-new/touchdown")}
 root = home / "work-on" / p["name"].split("/")[1]
 
 # As on a developer's computer: nothing in the environment says that this is a runner.
@@ -22,7 +23,7 @@ env["TOUCHDOWN_HOME"] = str(home / "td-home")
 done = []
 
 
-def sh(line, name, limit=420, merge=True):
+def sh(line, name, limit=600, merge=True):
     """Exit code, output and seconds. The output goes to a file, never to the runner's log."""
     limit = max(30, min(limit, LAST + 60 - (time.time() - BEGAN)))
     start = time.time()
@@ -42,7 +43,7 @@ def sh(line, name, limit=420, merge=True):
 def note(**k):
     done.append(k)
     with open(out / "result.json", "w") as f:
-        json.dump({"project": p["key"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "version": VERSION, "steps": done},
+        json.dump({"project": p["key"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "round": ROUND, "steps": done},
                   f, indent=1)
     print(json.dumps(k)[:3000], flush=True)
 
@@ -70,7 +71,10 @@ def failures(text):
     text = re.sub(r"\x1b\[[0-9;]*m", "", text)
     sign = (r"^\s*(FAILED|ERROR|FAIL)[: ]|✖ |^\s*not ok|--- FAIL|\.\.\. FAILED|^\s*\d+\) |^\s*● |^rspec "
             r"|\[FAIL\]|^\S+ > .* FAILED|^\[ERROR\] +\S*Test|error: -\[|: error: |^\s*• |^\*\*\*|\*\*\*Failed|^\s*[×✕] ")
-    lines = [l.strip() for l in text.splitlines() if re.search(sign, l)]
+    all = text.splitlines()
+    lines = [l.strip() for l in all if re.search(sign, l) or re.search(r"^\S+ test:\S+:\s+FAIL |✘ ", l)]
+    # Minitest says the name in the next line.
+    lines += [b.strip() for a, b in zip(all, all[1:]) if re.search(r"^ +\d+\) (Failure|Error):$", a)]
     return {re.sub(r"\d[\d.]*", "N", l)[:200] for l in lines}
 
 
@@ -99,6 +103,8 @@ def late():
 
 
 def case(name, expect, since=None):
+    if p.get("only", name[0]) != name[0]:
+        return
     if late():
         return note(case=name, skipped="no time left")
     code, text, s = sh(p["truth"], f"{name}-own")
@@ -107,21 +113,28 @@ def case(name, expect, since=None):
         _, text, _ = sh(p["full"], f"{name}-full")
     seen[name] = failures(text)
     past = seen.get({"A": "untouched", "B": "untouched", "C": "B-broken", "D": "C-failed-before"}[name[0]], set())
-    note(case=name, expect=expect, own_exit=code, own_seconds=s, own_failures=len(seen[name]),
-         own_new=sorted(seen[name] - past)[:5])
-    if late():
-        return note(case=name, skipped="no time left for ref")
+    note(case=name, expect=expect, own_exit=code, own_seconds=s, own_failures=sorted(seen[name]),
+         own_new=sorted(seen[name] - past))
     more = f" --since {since}" if since else ""
-    for how, extra in (("auto", ""), ("check", f" --check '{p['truth']}'")):
-        code, text, s = sh(f"{touchdown} ref --json{more}{extra}", f"{name}-ref-{how}", merge=False)
-        lines = [l for l in text.splitlines() if l.startswith("{")]
-        verdict = json.loads(lines[-1]) if lines and code != "time" else {"verdict": "none"}
-        note(case=name, expect=expect, how=how, exit=code, seconds_all=s, ref=verdict)
-        # With the project's own command only if Touchdown chose another one, or none.
-        if verdict.get("check") == p["truth"] or late():
-            break
-    if verdict["verdict"] == "no_call" or "since when" in (verdict.get("reason") or ""):
-        look(name, verdict["reason"])
+    # Who goes first changes from case to case and from round to round, because the second finds warm caches.
+    order = ["old", "new"] if (ROUND + "ABCD".index(name[0])) % 2 else ["new", "old"]
+    answer = {}
+    for how, extra in (("auto", ""), ("check", f" --check '{p.get('check')}'")):
+        if how == "check" and not p.get("check"):
+            continue
+        for which in order:
+            if late():
+                note(case=name, how=how, which=which, skipped="no time left for ref")
+                continue
+            code, text, s = sh(f"{PROGRAMS[which]} ref --json{more}{extra}", f"{name}-ref-{how}-{which}", merge=False)
+            lines = [l for l in text.splitlines() if l.startswith("{")]
+            verdict = json.loads(lines[-1]) if lines and code != "time" else {"verdict": "none"}
+            note(case=name, expect=expect, how=how, which=which, first=which == order[0], exit=code,
+                 seconds_all=s, ref=verdict)
+            if which == "new":
+                answer = verdict
+    if ROUND == 1 and answer.get("verdict") == "no_call":
+        look(name, "do not know since when" if "since then" in answer["reason"] else answer["reason"])
 
 
 root.mkdir(parents=True)
