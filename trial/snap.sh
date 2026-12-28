@@ -19,5 +19,12 @@ for old in no yes; do
   # What Jest itself says decides: only a run that it fails can be NO GOOD.
   if npm test 2>&1 | tee out.txt | grep -q '[0-9] snapshot.* obsolete'; then echo "Jest names an obsolete snapshot"; fi; rm out.txt
   say "obsolete snapshot, old failure: $old" x "${2:-NO GOOD}"
+  grep -q "shows the page" <<<"$j" || { echo "WRONG: no name"; bad=1; }
 done
+# One is obsolete at the commit already, next to an old failure.
+P='test("shows the page", () => expect({a: 1}).toMatchSnapshot());'; Q='test("shows the list", () => expect([1]).toMatchSnapshot());'
+cp -R "$B/base" "$B/was"; cd "$B/was"; printf 'test("old", () => expect(1).toBe(2));\n' >old.test.js
+echo "$Q" >a.test.js; echo 1 >notes.txt; git init -q; git add -A; git -c user.name=t -c user.email=t@localhost commit -qm base
+echo 2 >notes.txt; say "the same obsolete snapshot as before" x "FAILED BEFORE"
+echo "$P" >a.test.js; say "another obsolete snapshot than before" x "NO GOOD"; grep -q "shows the list" <<<"$j" || { echo "WRONG: no name"; bad=1; }
 exit $bad
