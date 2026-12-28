@@ -228,7 +228,8 @@
   ],
   "setup": "true",
   "truth": "cargo test",
-  "key": "dtolnay/anyhow"
+  "key": "dtolnay/anyhow",
+  "full": "cargo test --no-fail-fast"
  },
  {
   "name": "serde-rs/json",
@@ -264,7 +265,8 @@
   ],
   "setup": "true",
   "truth": "cargo test --workspace",
-  "key": "BurntSushi/ripgrep"
+  "key": "BurntSushi/ripgrep",
+  "full": "cargo test --workspace --no-fail-fast"
  },
  {
   "name": "gorilla/mux",
@@ -457,7 +459,7 @@
    "return $parent . '@anonymous';",
    "return $parent;"
   ],
-  "setup": "export COMPOSER_ROOT_VERSION=3.14.0; composer install --no-interaction --no-progress --quiet",
+  "setup": "export COMPOSER_ROOT_VERSION=3.14.0; composer install --no-interaction --no-progress --ignore-platform-reqs",
   "truth": "vendor/bin/phpunit",
   "key": "Seldaek/monolog"
  },
@@ -677,6 +679,66 @@
   ],
   "setup": "npm ci --no-audit --no-fund",
   "truth": "npm test",
-  "key": "iamkun/dayjs"
+  "key": "iamkun/dayjs",
+  "full": "npx jest"
+ },
+ {
+  "name": "dtolnay/anyhow",
+  "sha": "c89c9b82b155f701a20eb4a9d3609ad09df5a62f",
+  "lang": "Rust",
+  "file": "src/chain.rs",
+  "note": "// A harmless note.",
+  "b1": [
+   "len += 1;",
+   "len += 2;"
+  ],
+  "b2": [
+   "\": {}\", cause",
+   "\"; {}\", cause"
+  ],
+  "setup": "true",
+  "truth": "cargo test",
+  "key": "dtolnay/anyhow-hidden",
+  "full": "cargo test --no-fail-fast",
+  "b2file": "src/fmt.rs"
+ },
+ {
+  "name": "BurntSushi/ripgrep",
+  "sha": "669cb4c755db20b26c3af3d923c042ae224c7496",
+  "lang": "Rust, workspace",
+  "file": "crates/globset/src/lib.rs",
+  "note": "// A harmless note.",
+  "b1": [
+   "escaped.push('[');",
+   "escaped.push('(');"
+  ],
+  "b2": [
+   "\"M\" => value.checked_mul(1 << 20),",
+   "\"M\" => value.checked_mul(1 << 10),"
+  ],
+  "setup": "true",
+  "truth": "cargo test --workspace",
+  "key": "BurntSushi/ripgrep-hidden",
+  "full": "cargo test --workspace --no-fail-fast",
+  "b2file": "crates/cli/src/human.rs"
+ },
+ {
+  "name": "iamkun/dayjs",
+  "sha": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+  "lang": "JavaScript, Jest",
+  "file": "src/utils.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "D: C.DATE,",
+   "D: C.D,"
+  ],
+  "b2": [
+   "Math.ceil(n) || 0 : Math.floor(n)",
+   "Math.ceil(n) || 0 : Math.ceil(n)"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npx jest",
+  "key": "iamkun/dayjs-jest",
+  "full": "npx jest"
  }
 ]

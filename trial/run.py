@@ -9,6 +9,7 @@ out = here.parent / "out"
 out.mkdir(exist_ok=True)
 home = pathlib.Path.home()
 touchdown = next(str(f) for f in (home / "td").rglob("touchdown") if f.is_file())
+VERSION = subprocess.run([touchdown, "--version"], capture_output=True, text=True).stdout.strip()
 root = home / "work-on" / p["name"].split("/")[1]
 
 # As on a developer's computer: nothing in the environment says that this is a runner.
@@ -41,7 +42,7 @@ def sh(line, name, limit=420, merge=True):
 def note(**k):
     done.append(k)
     with open(out / "result.json", "w") as f:
-        json.dump({"project": p["key"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "steps": done},
+        json.dump({"project": p["key"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "version": VERSION, "steps": done},
                   f, indent=1)
     print(json.dumps(k)[:3000], flush=True)
 
@@ -52,7 +53,7 @@ def git(*a):
 
 
 def change(kind):
-    f = root / p["file"]
+    f = root / (p.get("b2file") if kind == "b2" and p.get("b2file") else p["file"])
     t = f.read_bytes().decode()
     if kind == "note":
         t = t + ("" if t.endswith("\n") else "\n") + p["note"] + "\n"
@@ -101,6 +102,9 @@ def case(name, expect, since=None):
     if late():
         return note(case=name, skipped="no time left")
     code, text, s = sh(p["truth"], f"{name}-own")
+    if p.get("full"):
+        # The project's own command can stop at the first failure. This one runs everything.
+        _, text, _ = sh(p["full"], f"{name}-full")
     seen[name] = failures(text)
     past = seen.get({"A": "untouched", "B": "untouched", "C": "B-broken", "D": "C-failed-before"}[name[0]], set())
     note(case=name, expect=expect, own_exit=code, own_seconds=s, own_failures=len(seen[name]),
@@ -129,7 +133,7 @@ note(step="setup", exit=code, seconds=s, status=git("status", "--porcelain")[:50
 if code != 0:
     raise SystemExit("setup failed: " + json.dumps(text[-1500:]))
 code, text, s = sh(p["truth"], "untouched-own")
-seen["untouched"] = failures(text)
+seen["untouched"] = failures(sh(p["full"], "untouched-full")[1] if p.get("full") else text)
 ignored = [l for l in git("status", "--porcelain", "--ignored").splitlines() if l.startswith("!!")]
 note(step="untouched", ignored=ignored[:20], own_exit=code, seconds=s, status=git("status", "--porcelain")[:500], tail=text[-600:])
 
@@ -148,5 +152,5 @@ case("C-failed-before", "failed_before")
 if p["b2"]:
     git("checkout", "-q", "--", p["file"])
     change("b2")
-    git("commit", "-q", "--no-verify", "-m", "Another one", "--", p["file"])
+    git("commit", "-q", "--no-verify", "-m", "Another one", "--", p.get("b2file") or p["file"])
     case("D-one-more", "no_good", since="HEAD~1")

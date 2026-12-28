@@ -1,5 +1,5 @@
 #!/bin/bash
-# The sandbox, as Touchdown's own action sets it up, and Touchdown v0.7.0 from its release.
+# The sandbox, as Touchdown's own action sets it up, and Touchdown v0.7.1 from its release.
 set -euo pipefail
 mkdir -p out
 if ! command -v bwrap >/dev/null; then
@@ -11,7 +11,7 @@ if ! bwrap --ro-bind / / --unshare-pid --unshare-net true 2>/dev/null; then
 fi
 bwrap --ro-bind / / --unshare-pid --unshare-net true
 mkdir -p "$HOME/td"
-curl -sSfL https://github.com/deepvariance/touchdown/releases/download/v0.7.0/touchdown-linux-x64.tar.gz -o "$RUNNER_TEMP/td.tar.gz"
-echo "e4112d6484708a6cf68b2918e798418cba49b93a4e5bc7bcb26fd19bfb0906bf  $RUNNER_TEMP/td.tar.gz" | sha256sum -c
+curl -sSfL https://github.com/deepvariance/touchdown/releases/download/v0.7.1/touchdown-linux-x64.tar.gz -o "$RUNNER_TEMP/td.tar.gz"
+echo "fd880e58c78953400cd56b6d05bebfb9bc35c2308f88a190e67930af447121d0  $RUNNER_TEMP/td.tar.gz" | sha256sum -c
 tar -xzf "$RUNNER_TEMP/td.tar.gz" -C "$HOME/td"
 find "$HOME/td" -name touchdown -type f -exec "{}" --version \;
