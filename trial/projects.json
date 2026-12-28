@@ -373,8 +373,8 @@
    "\"#{escape(k)}=#{v}\""
   ],
   "b2": [
-   "if v.class == Array",
-   "if v.class == Hash"
+   "delete_if(&:empty?).join('&')",
+   "delete_if(&:empty?).join(';')"
   ],
   "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
   "truth": "bundle exec rake test",
@@ -392,8 +392,8 @@
    "@default_space_encoding ||= '%20'"
   ],
   "b2": [
-   "NestedParamsEncoder.encode(params)",
-   "FlatParamsEncoder.encode(params)"
+   "[\"#{login}:#{pass}\"]",
+   "[\"#{pass}:#{login}\"]"
   ],
   "setup": "gem install --no-document bundler >/dev/null; bundle install --quiet",
   "truth": "bundle exec rspec",
@@ -640,8 +640,8 @@
   "file": "lib/utils.js",
   "note": "// A harmless note.",
   "b1": [
-   "return String(index) === key && index >= 0;",
-   "return String(index) === key && index > 0;"
+   "toString(16)).toUpperCase()",
+   "toString(16)).toLowerCase()"
   ],
   "b2": [
    "if (String(num) === keys[i] && num > max) {",
@@ -742,8 +742,8 @@
    "if len(args) <= n {"
   ],
   "b2": [
-   "buf.WriteString(\"### Options\\n\\n```\\n\")",
-   "buf.WriteString(\"### Choices\\n\\n```\\n\")"
+   "buf.WriteString(cmd.Short + \"",
+   "buf.WriteString(cmd.Use + \""
   ],
   "setup": "true",
   "truth": "go test ./...",
