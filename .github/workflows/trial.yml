@@ -10,9 +10,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { repository: deepvariance/touchdown, ref: 5199bcb4b1a647c1ac7d24f51d0e5aa3607e6962, persist-credentials: false }
+        with: { repository: deepvariance/touchdown, ref: fa7c504d87e74778a9b0401e1d89cd9a52b9048f, persist-credentials: false }
       - run: |
-          test "$(git rev-parse HEAD)" = 5199bcb4b1a647c1ac7d24f51d0e5aa3607e6962
+          test "$(git rev-parse HEAD)" = fa7c504d87e74778a9b0401e1d89cd9a52b9048f
           sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools >/dev/null
           rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
           cargo build --release --locked --target x86_64-unknown-linux-musl

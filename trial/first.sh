@@ -66,4 +66,19 @@ printf 'def add(a, b):\n    return a - b\n' >calc.py
 ref "e. no pytest, a test of unittest is broken"; want "NO GOOD 1 test fails."; want "Tests that need pytest did not run."
 echo one >notes.txt; save broken; echo two >notes.txt
 ref "e. no pytest, it was broken before"; want "FAILED BEFORE TOO"; want "Tests that need pytest did not run."
+
+# A new file that is not in git: our program for Linux has to see when it was made.
+new made
+printf 'def add(a, b):\n    return a - b\n' >calc.py
+printf 'import unittest, calc\nclass T(unittest.TestCase):\n    def test_add(self): self.assertEqual(calc.add(1, 2), 3)\n' >test_calc.py
+echo __pycache__ >.gitignore; echo early >early.txt; sleep 2; git add calc.py test_calc.py .gitignore; git commit -qm broken; sleep 2
+echo late >late.txt; stat -c '%n made %w' early.txt late.txt; git log -1 --format='commit %cI'
+ref "f. broken before, with a new file"; want "FAILED BEFORE TOO"; none "NO CALL"
+rm late.txt; printf 'def add(a, b):\n    return a + b\n' >calc.py; git commit -qam good; sleep 2
+printf 'def add(a, b):\n    return a - b\n' >calc.py; echo late >late.txt
+ref "f. broken now, with a new file"; want "NO GOOD 1 test fails."; want "the same check passed"
+# Old by its date of writing, but made now: that must not count as there before.
+git commit -qam "broken again"; sleep 2; echo x >copied.txt; touch -d '2020-01-01' copied.txt
+ref "f. broken before, with a file that only looks old"; none "FAILED BEFORE TOO"; want "NO CALL"
+
 echo; [ $bad = 0 ] && echo "ALL AS EXPECTED" || echo "SOMETHING IS WRONG"; exit $bad
