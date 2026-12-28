@@ -10,9 +10,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { repository: deepvariance/touchdown, ref: 73b845db3e51b38b71ac75ff9d2c166ebce53b7e, persist-credentials: false }
+        with: { repository: deepvariance/touchdown, ref: 601c41e79fe44a94ac44f050e421269ac8e38498, persist-credentials: false }
       - run: |
-          test "$(git rev-parse HEAD)" = 73b845db3e51b38b71ac75ff9d2c166ebce53b7e
+          test "$(git rev-parse HEAD)" = 601c41e79fe44a94ac44f050e421269ac8e38498
           sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools >/dev/null
           rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
           cargo build --release --locked --target x86_64-unknown-linux-musl
@@ -59,14 +59,6 @@ jobs:
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 12}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 13}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 14}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 1}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 2}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 3}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 4}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 5}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 6}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 7}
-          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 8}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }

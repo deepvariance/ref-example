@@ -124,7 +124,7 @@ def case(name, expect, since=None):
     for how, extra in (("auto", ""), ("check", f" --check '{p.get('check')}'")):
         if how == "check" and not p.get("check") or how == "auto" and p.get("skip_auto"):
             continue
-        for which in order:
+        for which in [w for w in order if w == "new" or not p.get("only_new")]:
             if late():
                 note(case=name, how=how, which=which, skipped="no time left for ref")
                 continue

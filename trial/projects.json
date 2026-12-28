@@ -880,23 +880,22 @@
   "full": ".venv/bin/python -m pytest -q --continue-on-collection-errors"
  },
  {
-  "name": "ardalis/GuardClauses",
-  "sha": "7a5cbc075fe80066682359b2d086ad3b86864c44",
-  "lang": "C#, xUnit",
-  "file": "src/GuardClauses/GuardAgainstNegativeExtensions.cs",
+  "name": "ardalis/SmartEnum",
+  "sha": "3a33e77dc2693c8064b79bff2414aa1bcda92529",
+  "lang": "C#, xUnit, 10 test projects",
+  "file": "src/SmartEnum/SmartEnum.cs",
   "note": "// A harmless note.",
   "b1": [
-   "if (input.CompareTo(default(T)) <= 0)",
-   "if (input.CompareTo(default(T)) < 0)"
+   "if (!dictionary.TryGetValue(name, out var result))",
+   "if (dictionary.TryGetValue(name, out var result))"
   ],
   "b2": [
-   "if (input.CompareTo(default(T)) < 0)",
-   "if (input.CompareTo(default(T)) > 0)"
+   "if (!_fromValue.Value.TryGetValue(value, out result))",
+   "if (_fromValue.Value.TryGetValue(value, out result))"
   ],
   "setup": "dotnet restore",
   "truth": "dotnet test",
-  "key": "ardalis/GuardClauses-serial",
-  "check": "dotnet test -p:TestTfmsInParallel=false",
-  "skip_auto": true
+  "only_new": true,
+  "key": "ardalis/SmartEnum"
  }
 ]
