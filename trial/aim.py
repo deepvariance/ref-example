@@ -34,14 +34,28 @@ def write(d, files):
 
 
 def judge(d, name, expect, raw=None, before=None):
+    """Twice where there is a `.env` to think of: without one, and with one that Git ignores."""
+    _judge(d, name, expect, raw, False)
+    if raw and "home" not in name:
+        (d / ".git/info/exclude").write_text(".env\n")
+        _judge(d, name + "+env", expect, raw, True)
+
+
+def _judge(d, name, expect, raw, dotenv):
     """Both programs, and what the tests print there. `raw` is the check again, with its output kept."""
     own = run(raw, d) if raw else None
     if own:
         (out / "raw" / f"{name}.txt").write_text(f"exit {own.returncode}\n{own.stdout}{own.stderr}".replace("\x1b", ""))
-    for f in (d / ".env",):
-        f.unlink(missing_ok=True)
+    def fresh():
+        # The same start for both programs: the first one may leave a `.env`.
+        (d / ".env").unlink(missing_ok=True)
+        (home / "aim.txt").unlink(missing_ok=True)
+        if dotenv:
+            (d / ".env").write_text("B=2\n")
+    fresh()
     status = run("git status --porcelain", d).stdout
     for which in (("old", "new") if len(results) % 4 < 2 else ("new", "old")):
+        fresh()
         start = time.time()
         t = run(f"{programs[which]} ref --json", d, timeout=300)
         s = round(time.time() - start, 1)
@@ -49,11 +63,13 @@ def judge(d, name, expect, raw=None, before=None):
         v = json.loads(lines[-1]) if lines else {"verdict": "none", "reason": t.stderr[-500:]}
         after = run("git status --porcelain", d).stdout
         results.append(dict(name=name, expect=expect, which=which, seconds=s, ref=v,
-                            own_exit=own and own.returncode, touched=None if after == status else after))
+                            own_exit=own and own.returncode, touched=None if after == status else after,
+                            dotenv=(d / ".env").read_text() if (d / ".env").exists() else None))
         print(json.dumps({k: results[-1][k] for k in ("name", "which", "expect", "seconds", "touched")}), v["verdict"], v.get("reason"),
               v.get("failed"), v.get("failed_before"), flush=True)
     json.dump(results, open(out / "aim.json", "w"), indent=1)
     if raw:
+        fresh()
         # The same in the sandbox of the ref, by a check that keeps its output.
         run(f"{programs['new']} ref --json --check \"bash -c '{raw} > boxed.txt 2>&1; c=\\$?; cat boxed.txt; exit \\$c'\"", d, timeout=300)
         if (d / "boxed.txt").exists():
@@ -68,7 +84,7 @@ PY = dict(
     bad="import sys\ndef add(a, b):\n    print('app: Operation not permitted', file=sys.stderr)\n    return a - b\ndef say():\n    return 'fine'\n",
     throws="def add(a, b):\n    raise PermissionError(1, 'Operation not permitted')\ndef say():\n    return 'fine'\n",
     head="import app\n", one="\ndef test_%s():\n    %s\n",
-    body=dict(works="assert app.add(2, 2) == 4", old="assert app.say() == 'old'", closed="open('.env', 'w').write('A=1')",
+    body=dict(works="assert app.add(2, 2) == 4", old="assert app.say() == 'old'", home="import os; open(os.path.expanduser('~/aim.txt'), 'w').write('A')", closed="open('.env', 'w').write('A=1')",
               wrong="assert app.say() == 'no'", tricky="assert app.say() == 'Operation not permitted'", new_ok="assert app.say() == 'fine'"))
 GO = dict(
     raw="go test ./...", files={"go.mod": "module app\n\ngo 1.21\n", ".gitignore": "x\n"}, code="app.go", test="%s_test.go",
@@ -77,6 +93,7 @@ GO = dict(
     throws="package app\n\nimport \"syscall\"\n\nfunc Add(a, b int) int { panic(syscall.EPERM) }\nfunc Say() string      { return \"fine\" }\n",
     head="package app\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nvar _ = os.Args\n", one="\nfunc Test_%s(t *testing.T) {\n\t%s\n}\n",
     body=dict(works="if n := Add(2, 2); n != 4 {\n\t\tt.Fatalf(\"got %d\", n)\n\t}", old="if Say() != \"old\" {\n\t\tt.Fatal(\"not old\")\n\t}",
+              home="if err := os.WriteFile(os.Getenv(\"HOME\")+\"/aim.txt\", []byte(\"A\"), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}",
               closed="if err := os.WriteFile(\".env\", []byte(\"A=1\"), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}",
               wrong="if Say() != \"no\" {\n\t\tt.Errorf(\"got %q\", Say())\n\t}",
               tricky="if Say() != \"Operation not permitted\" {\n\t\tt.Errorf(\"got %q, want %q\", Say(), \"Operation not permitted\")\n\t}",
@@ -87,14 +104,14 @@ RUST = dict(
     bad="pub fn add(a: i32, b: i32) -> i32 {\n    eprintln!(\"app: Operation not permitted\");\n    a - b\n}\npub fn say() -> &'static str {\n    \"fine\"\n}\n",
     throws="pub fn add(_: i32, _: i32) -> i32 {\n    panic!(\"{}\", std::io::Error::from_raw_os_error(1))\n}\npub fn say() -> &'static str {\n    \"fine\"\n}\n",
     head="use app::*;\n", one="\n#[test]\nfn %s() {\n    %s\n}\n",
-    body=dict(works="assert_eq!(add(2, 2), 4);", old="assert_eq!(say(), \"old\");", closed="std::fs::write(\".env\", \"A=1\").unwrap();\n    let _ = say();",
+    body=dict(works="assert_eq!(add(2, 2), 4);", old="assert_eq!(say(), \"old\");", home="std::fs::write(std::env::var(\"HOME\").unwrap() + \"/aim.txt\", \"A\").unwrap();\n    let _ = say();", closed="std::fs::write(\".env\", \"A=1\").unwrap();\n    let _ = say();",
               wrong="assert_eq!(say(), \"no\");", tricky="assert_eq!(say(), \"Operation not permitted\");", new_ok="assert_eq!(say(), \"fine\");"))
 JS = dict(
     code="app.js", test="%s.test.js",
     good="exports.add = (a, b) => a + b;\nexports.say = () => 'fine';\n",
     bad="exports.add = (a, b) => {\n  console.error('app: Operation not permitted');\n  return a - b;\n};\nexports.say = () => 'fine';\n",
     throws="exports.add = () => {\n  throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });\n};\nexports.say = () => 'fine';\n",
-    body=dict(works="expect(app.add(2, 2)).toBe(4);", old="expect(app.say()).toBe('old');", closed="fs.writeFileSync('.env', 'A=1');",
+    body=dict(works="expect(app.add(2, 2)).toBe(4);", old="expect(app.say()).toBe('old');", home="fs.writeFileSync(process.env.HOME + '/aim.txt', 'A');", closed="fs.writeFileSync('.env', 'A=1');",
               wrong="expect(app.say()).toBe('no');", tricky="expect(app.say()).toBe('Operation not permitted');", new_ok="expect(app.say()).toBe('fine');"))
 HEAD = "const app = require('./app');\nconst fs = require('fs');\n"
 JEST = dict(JS, raw="npx jest", head=HEAD, one="\ntest('%s', () => {\n  %s\n});\n", install="jest@30.5.2",
@@ -138,6 +155,11 @@ def languages():
         "c-prints-new-closed": ({file("fresh"): ["closed"]}, "bad", "no_good"),
         "c-throws-new-closed": ({file("fresh"): ["closed"]}, "throws", "no_good"),
         "c-throws-same-file": ({file("first"): None}, "throws", "no_good"),
+        "a-home": ({file("fresh"): ["home"]}, "good", "no_call"),
+        "ab-home-and-wrong": ({file("fresh"): ["home", "wrong"]}, "good", "no_good"),
+        "ab-home-in-two-files": ({file("fresh"): ["home"], file("other"): ["wrong"]}, "good", "no_good"),
+        "c-prints-new-home": ({file("fresh"): ["home"]}, "bad", "no_good"),
+        "c-throws-new-home": ({file("fresh"): ["home"]}, "throws", "no_good"),
         "comment": ({}, "note", None),
     }
     for old in (False, True):
