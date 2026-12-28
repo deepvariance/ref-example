@@ -1,7 +1,7 @@
 #!/bin/bash
 # What a first-time visitor sees on Linux. Every card is shown as it is, and wrong answers end the run with 1.
 set -uo pipefail
-T=$PWD/new/touchdown; DOC=$PWD/new/security.md; W=$RUNNER_TEMP/first; mkdir -p "$W"
+T=$PWD/new/touchdown; DOC=$PWD/new/linux.md; W=$RUNNER_TEMP/first; mkdir -p "$W"
 export TOUCHDOWN_HOME=$W/home
 bad=0
 want() { if grep -qF -- "$1" "$W/said"; then echo "   as expected: $1"; else echo "   WRONG, not there: $1"; bad=1; fi; }
@@ -32,9 +32,9 @@ echo; echo "##### a. the printed line: $line"
 sudo apt-get update -qq; yes | bash -c "$line" 2>&1 | tail -3; echo "bwrap now: $(command -v bwrap)"; [ -x /usr/bin/bwrap ] || bad=1
 
 ref "b. bubblewrap, and the rule of AppArmor is on ($(cat $RULE))"
-want "NO CALL"; want "Two commands allow it: https://github.com/deepvariance/touchdown/blob/main/docs/security.md#the-sandbox-on-linux"
-echo; echo "##### b. the two commands, taken from docs/security.md"
-sed -n '/^## The sandbox on Linux/,/^## Your own care/p' "$DOC" | sed -n '/^   ```sh/,/^   ```$/p' | sed '/```/d; s/^   //' >"$W/two.sh"
+want "NO CALL"; want "Two commands allow it (see https://github.com/deepvariance/touchdown/blob/main/docs/linux.md)."
+echo; echo "##### b. the two commands, taken from docs/linux.md"
+sed -n '/^   ```sh/,/^   ```$/p' "$DOC" | sed '/```/d; s/^   //' >"$W/two.sh"
 cat "$W/two.sh"; [ "$(wc -l <"$W/two.sh")" = 2 ] || bad=1
 echo "--- running them"; bash "$W/two.sh" || bad=1
 for when in "after the two commands" "after systemctl reload apparmor"; do
@@ -64,6 +64,6 @@ printf 'import unittest, calc\nclass T(unittest.TestCase):\n    def test_two(sel
 ref "e. no pytest, unittest is green"; want "NO CALL No tests ran."; none "TOUCHDOWN"
 printf 'def add(a, b):\n    return a - b\n' >calc.py
 ref "e. no pytest, a test of unittest is broken"; want "NO GOOD 1 test fails."; want "Tests that need pytest did not run."
-save broken; echo x >other.txt
+save broken; sleep 2; echo x >other.txt
 ref "e. no pytest, it was broken before"; want "FAILED BEFORE TOO"; want "Tests that need pytest did not run."
 echo; [ $bad = 0 ] && echo "ALL AS EXPECTED" || echo "SOMETHING IS WRONG"; exit $bad
