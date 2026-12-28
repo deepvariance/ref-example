@@ -45,65 +45,28 @@ jobs:
       fail-fast: false
       matrix:
         p:
-          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 1}
-          - {"name": "kjd/idna", "id": "kjd-idna", "beam": false, "round": 1}
-          - {"name": "python-attrs/attrs", "id": "python-attrs-attrs", "beam": false, "round": 1}
-          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false, "round": 1}
-          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false, "round": 1}
-          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 1}
-          - {"name": "immerjs/immer", "id": "immerjs-immer", "beam": false, "round": 1}
-          - {"name": "pmndrs/zustand", "id": "pmndrs-zustand", "beam": false, "round": 1}
-          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false, "round": 1}
-          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false, "round": 1}
-          - {"name": "unjs/ufo", "id": "unjs-ufo", "beam": false, "round": 1}
-          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false, "round": 1}
-          - {"name": "serde-rs/json", "id": "serde-rs-json", "beam": false, "round": 1}
-          - {"name": "BurntSushi/ripgrep", "id": "BurntSushi-ripgrep", "beam": false, "round": 1}
-          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 1}
-          - {"name": "spf13/cobra", "id": "spf13-cobra", "beam": false, "round": 1}
-          - {"name": "gin-gonic/gin", "id": "gin-gonic-gin", "beam": false, "round": 1}
-          - {"name": "apache/commons-cli", "id": "apache-commons-cli", "beam": false, "round": 1}
-          - {"name": "jhy/jsoup", "id": "jhy-jsoup", "beam": false, "round": 1}
-          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false, "round": 1}
-          - {"name": "rack/rack", "id": "rack-rack", "beam": false, "round": 1}
-          - {"name": "lostisland/faraday", "id": "lostisland-faraday", "beam": false, "round": 1}
-          - {"name": "rails/thor", "id": "rails-thor", "beam": false, "round": 1}
-          - {"name": "ruby-i18n/i18n", "id": "ruby-i18n-i18n", "beam": false, "round": 1}
-          - {"name": "Seldaek/monolog", "id": "Seldaek-monolog", "beam": false, "round": 1}
-          - {"name": "nikic/PHP-Parser", "id": "nikic-PHP-Parser", "beam": false, "round": 1}
-          - {"name": "spatie/url", "id": "spatie-url", "beam": false, "round": 1}
-          - {"name": "elixir-plug/plug", "id": "elixir-plug-plug", "beam": true, "round": 1}
-          - {"name": "dashbitco/nimble_options", "id": "dashbitco-nimble_options", "beam": true, "round": 1}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 1}
-          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false, "round": 1}
-          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false, "round": 1}
-          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 1}
-          - {"name": "BurntSushi/ripgrep-globset", "id": "BurntSushi-ripgrep-globset", "beam": false, "round": 1}
-          - {"name": "gruns/furl", "id": "gruns-furl", "beam": false, "round": 1}
-          - {"name": "ljharb/qs", "id": "ljharb-qs", "beam": false, "round": 1}
-          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 1}
-          - {"name": "dtolnay/anyhow-hidden", "id": "dtolnay-anyhow-hidden", "beam": false, "round": 1}
-          - {"name": "BurntSushi/ripgrep-hidden", "id": "BurntSushi-ripgrep-hidden", "beam": false, "round": 1}
-          - {"name": "iamkun/dayjs-jest", "id": "iamkun-dayjs-jest", "beam": false, "round": 1}
-          - {"name": "spf13/cobra-two-packages", "id": "spf13-cobra-two-packages", "beam": false, "round": 1}
-          - {"name": "DaveGamble/cJSON-no-build", "id": "DaveGamble-cJSON-no-build", "beam": false, "round": 1}
-          - {"name": "DaveGamble/cJSON-syntax", "id": "DaveGamble-cJSON-syntax", "beam": false, "round": 1}
-          - {"name": "psf/requests-A", "id": "psf-requests-A", "beam": false, "round": 1}
-          - {"name": "psf/requests-B", "id": "psf-requests-B", "beam": false, "round": 1}
-          - {"name": "psf/requests-C", "id": "psf-requests-C", "beam": false, "round": 1}
-          - {"name": "psf/requests-D", "id": "psf-requests-D", "beam": false, "round": 1}
-          - {"name": "pallets/flask-one-file", "id": "pallets-flask-one-file", "beam": false, "round": 1}
-          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false, "round": 2}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 2}
-          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 2}
-          - {"name": "pallets/flask-one-file", "id": "pallets-flask-one-file", "beam": false, "round": 2}
-          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false, "round": 3}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 3}
-          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 3}
-          - {"name": "pallets/flask-one-file", "id": "pallets-flask-one-file", "beam": false, "round": 3}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 4}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 5}
           - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 6}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 7}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 8}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 9}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 10}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 11}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 12}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 13}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 14}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 1}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 2}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 3}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 4}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 5}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 6}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 7}
+          - {"name": "ardalis/GuardClauses-serial", "id": "ardalis-GuardClauses-serial", "beam": false, "round": 8}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }

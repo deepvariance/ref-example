@@ -122,7 +122,7 @@ def case(name, expect, since=None):
     order = ["old", "new"] if (ROUND + "ABCD".index(name[0])) % 2 else ["new", "old"]
     answer = {}
     for how, extra in (("auto", ""), ("check", f" --check '{p.get('check')}'")):
-        if how == "check" and not p.get("check"):
+        if how == "check" and not p.get("check") or how == "auto" and p.get("skip_auto"):
             continue
         for which in order:
             if late():
