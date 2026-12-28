@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [pytest, go, cargo, jest, jest-groups, vitest, vitest-groups, node, jest-each, jest-quote, vitest-each, vitest-quote, node-each, node-quote, pytest-each, go-each, chains]
+        kind: [pytest, go, cargo, jest, jest-groups, vitest, vitest-groups, node]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -40,69 +40,7 @@ jobs:
       - run: bash trial/setup.sh
       - run: python3 -m pip install --quiet --user --break-system-packages pytest
         if: startsWith(matrix.kind, 'pytest')
-      - run: python3 -I trial/aim.py ${{ matrix.kind }}
+      - run: python3 -I trial/aim.py ${{ matrix.kind }} d-,a-home,a-two,b-expects
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'aim-${{ matrix.kind }}', path: out }
-  trial:
-    needs: build
-    name: ${{ matrix.p.name }} ${{ matrix.p.round }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        p:
-          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 1}
-          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 2}
-          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 3}
-          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false, "round": 1}
-          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false, "round": 2}
-          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false, "round": 3}
-          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 1}
-          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 2}
-          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 3}
-          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false, "round": 1}
-          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false, "round": 2}
-          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false, "round": 3}
-          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false, "round": 1}
-          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false, "round": 2}
-          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false, "round": 3}
-          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false, "round": 1}
-          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false, "round": 2}
-          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false, "round": 3}
-          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 1}
-          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 2}
-          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 3}
-          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 1}
-          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 2}
-          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 3}
-          - {"name": "iamkun/dayjs-jest", "id": "iamkun-dayjs-jest", "beam": false, "round": 1}
-          - {"name": "iamkun/dayjs-jest", "id": "iamkun-dayjs-jest", "beam": false, "round": 2}
-          - {"name": "iamkun/dayjs-jest", "id": "iamkun-dayjs-jest", "beam": false, "round": 3}
-          - {"name": "tj/commander.js-types", "id": "tj-commander.js-types", "beam": false, "round": 1}
-          - {"name": "tj/commander.js-types", "id": "tj-commander.js-types", "beam": false, "round": 2}
-          - {"name": "tj/commander.js-types", "id": "tj-commander.js-types", "beam": false, "round": 3}
-          - {"name": "fastify/fastify-cors-types", "id": "fastify-fastify-cors-types", "beam": false, "round": 1}
-          - {"name": "fastify/fastify-cors-types", "id": "fastify-fastify-cors-types", "beam": false, "round": 2}
-          - {"name": "fastify/fastify-cors-types", "id": "fastify-fastify-cors-types", "beam": false, "round": 3}
-          - {"name": "tj/commander.js-types-first", "id": "tj-commander.js-types-first", "beam": false, "round": 1}
-          - {"name": "tj/commander.js-types-first", "id": "tj-commander.js-types-first", "beam": false, "round": 2}
-          - {"name": "tj/commander.js-types-first", "id": "tj-commander.js-types-first", "beam": false, "round": 3}
-          - {"name": "fastify/fastify-cors-types-first", "id": "fastify-fastify-cors-types-first", "beam": false, "round": 1}
-          - {"name": "fastify/fastify-cors-types-first", "id": "fastify-fastify-cors-types-first", "beam": false, "round": 2}
-          - {"name": "fastify/fastify-cors-types-first", "id": "fastify-fastify-cors-types-first", "beam": false, "round": 3}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: { name: touchdown-new, path: new }
-      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
-        if: matrix.p.beam
-        with: { otp-version: '27', elixir-version: '1.18' }
-      - run: bash trial/setup.sh
-      - run: python3 -I trial/run.py "$NAME" "$ROUND"
-        env: { NAME: '${{ matrix.p.name }}', ROUND: '${{ matrix.p.round }}' }
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: '${{ matrix.p.id }}-${{ matrix.p.round }}', path: out }

@@ -50,6 +50,8 @@ def _judge(d, name, expect, raw, dotenv):
         # The same start for both programs: the first one may leave a `.env`.
         (d / ".env").unlink(missing_ok=True)
         (home / "aim.txt").unlink(missing_ok=True)
+        if KIND.startswith("go"):
+            run("go clean -testcache", d)
         if dotenv:
             (d / ".env").write_text("B=2\n")
     fresh()
@@ -133,6 +135,16 @@ TOOLS["pytest-each"] = dict(PY, works="\nimport pytest\nclass TestAll:\n    @pyt
 TOOLS["go-each"] = dict(GO, works="\nfunc Test_works(t *testing.T) {\n\tfor _, a := range []int{2} {\n\t\tt.Run(\"adds two\", func(t *testing.T) {\n\t\t\tif n := Add(a, 2); n != 4 {\n\t\t\t\tt.Fatalf(\"got %d\", n)\n\t\t\t}\n\t\t})\n\t}\n}\n")
 
 
+# The code itself writes in the home folder now, which works outside the sandbox.
+WRITES = dict(
+    pytest="import os\ndef add(a, b):\n    open(os.path.expanduser('~/aim.txt'), 'w').write('A')\n    return a + b\ndef say():\n    return 'fine'\n",
+    go="package app\n\nimport \"os\"\n\nfunc Add(a, b int) int {\n\tif err := os.WriteFile(os.Getenv(\"HOME\")+\"/aim.txt\", []byte(\"A\"), 0o600); err != nil {\n\t\tpanic(err)\n\t}\n\treturn a + b\n}\nfunc Say() string { return \"fine\" }\n",
+    cargo="pub fn add(a: i32, b: i32) -> i32 {\n    std::fs::write(std::env::var(\"HOME\").unwrap() + \"/aim.txt\", \"A\").unwrap();\n    a + b\n}\npub fn say() -> &'static str {\n    \"fine\"\n}\n",
+    js="exports.add = (a, b) => {\n  require('fs').writeFileSync(process.env.HOME + '/aim.txt', 'A');\n  return a + b;\n};\nexports.say = () => 'fine';\n")
+for k, t in TOOLS.items():
+    t["writes"] = WRITES.get(k.split("-")[0], WRITES["js"])
+
+
 def tests(T, names):
     T = dict(T, body=dict(T["body"], home2=T["body"]["home"]))
     return T["head"] + "".join(T["works"] if n == "works" and "works" in T else T["one"] % (n, T["body"][n]) for n in names)
@@ -164,6 +176,9 @@ def languages():
         "c-prints-new-closed": ({file("fresh"): ["closed"]}, "bad", "no_good"),
         "c-throws-new-closed": ({file("fresh"): ["closed"]}, "throws", "no_good"),
         "c-throws-same-file": ({file("first"): None}, "throws", "no_good"),
+        "d-code-writes-home": ({}, "writes", "no_good"),
+        "d-code-writes-home-new-test": ({file("fresh"): ["new_ok"]}, "writes", "no_good"),
+        "d-code-writes-home-same-file": ({file("first"): None}, "writes", "no_good"),
         "a-home": ({file("fresh"): ["home"]}, "good", "no_call"),
         "a-two-homes": ({file("fresh"): ["home", "home2"]}, "good", "no_call"),
         "ab-home-and-wrong": ({file("fresh"): ["home", "wrong"]}, "good", "no_good"),
@@ -175,6 +190,8 @@ def languages():
     if "works" in T:
         cases = {k: v for k, v in cases.items() if k.startswith("c")}
         write(base, {file("second"): tests(dict(T, body=dict(T["body"], second=T["body"]["new_ok"])), ["second"])})
+    if len(sys.argv) > 2:
+        cases = {k: v for k, v in cases.items() if k.startswith(tuple(sys.argv[2].split(",")))}
     for old in (False, True):
         for name, (new, code, expect) in cases.items():
             full = f"{KIND}-{name}{'-old' if old else ''}"
