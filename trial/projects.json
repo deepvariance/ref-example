@@ -973,5 +973,84 @@
   "truth": "npm test",
   "key": "fastify/fastify-cors-types-first",
   "b2file": "vary.js"
+ },
+ {
+  "name": "iamkun/dayjs",
+  "sha": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+  "lang": "JavaScript, Jest",
+  "file": "src/plugin/timezone/index.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "return [utcGuess, o0]",
+   "return [utcGuess + 1000, o0]"
+  ],
+  "b2": [
+   "future: 'in %s'",
+   "future: 'im %s'"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "iamkun/dayjs+zone",
+  "full": "npx jest --coverage --coverageThreshold='{\"global\":{\"lines\":100}}'",
+  "b2file": "src/locale/de.js"
+ },
+ {
+  "name": "iamkun/dayjs",
+  "sha": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+  "lang": "JavaScript, Jest",
+  "file": "src/plugin/timezone/index.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "const dtfCache = {}",
+   "const dtfCache = notThere()"
+  ],
+  "b2": [
+   "Math.abs(input) <= 16",
+   "Math.abs(input) <= 1"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "iamkun/dayjs+load",
+  "full": "npx jest --coverage --coverageThreshold='{\"global\":{\"lines\":100}}'",
+  "b2file": "src/plugin/utc/index.js"
+ },
+ {
+  "name": "iamkun/dayjs",
+  "sha": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+  "lang": "JavaScript, Jest",
+  "file": "src/index.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "dayjs.locale = parseLocale",
+   "dayjs.locale = parseLocale\n\ndayjs.never = () => {\n  throw new Error('no')\n}"
+  ],
+  "b2": [
+   "days: MILLISECONDS_A_DAY,",
+   "days: MILLISECONDS_A_HOUR,"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "iamkun/dayjs+cover",
+  "full": "npx jest --coverage --coverageThreshold='{\"global\":{\"lines\":100}}'",
+  "b2file": "src/plugin/duration/index.js"
+ },
+ {
+  "name": "iamkun/dayjs",
+  "sha": "4549b8d03307891143e8a50d39fcdab1f16f77cf",
+  "lang": "JavaScript, Jest",
+  "file": "src/plugin/timezone/index.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "const isUTC = !Number(offset)",
+   "const isUTC = !Number(offset) || process.env.TZ === 'America/New_York'"
+  ],
+  "b2": [
+   "const hour = filled[3]",
+   "const hour = filled[3] + (process.env.TZ === 'Europe/London' ? 1 : 0)"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "iamkun/dayjs+onezone",
+  "full": "for z in America/New_York Europe/London; do TZ=$z npx jest test/plugin/timezone.test --coverage=false; done"
  }
 ]

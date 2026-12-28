@@ -59,7 +59,7 @@ def _judge(d, name, expect, raw, dotenv):
     for which in (("old", "new") if len(results) % 4 < 2 else ("new", "old")):
         fresh()
         start = time.time()
-        t = run(f"{programs[which]} ref --json", d, timeout=300)
+        t = run(f"{programs[which]} ref --json" + (" --check 'go test -v ./...'" if KIND == "go-v" else ""), d, timeout=300)
         s = round(time.time() - start, 1)
         lines = [l for l in t.stdout.splitlines() if l.startswith("{")]
         left = run("sleep 0.2; pgrep -af td-new/ | grep -v pgrep", d).stdout
@@ -136,6 +136,21 @@ TOOLS["pytest-each"] = dict(PY, works="\nimport pytest\nclass TestAll:\n    @pyt
 TOOLS["go-each"] = dict(GO, works="\nfunc Test_works(t *testing.T) {\n\tfor _, a := range []int{2} {\n\t\tt.Run(\"adds two\", func(t *testing.T) {\n\t\t\tif n := Add(a, 2); n != 4 {\n\t\t\t\tt.Fatalf(\"got %d\", n)\n\t\t\t}\n\t\t})\n\t}\n}\n")
 
 
+# The reason of a panic in Go, with -v, and with the oldest Go of the runner.
+HW = "if err := os.WriteFile(os.Getenv(\"HOME\")+\"/aim.txt\", []byte(\"A\"), 0o600); err != nil {\n\t\t\tpanic(err)\n\t\t}"
+GO["body"].update(
+    panics=HW, gohome="done := make(chan bool)\n\tgo func() {\n\t\t" + HW + "\n\t\tdone <- true\n\t}()\n\t<-done",
+    gowords="done := make(chan bool)\n\tgo func() { panic(\"Operation not permitted\") }()\n\t<-done",
+    subs="t.Run(\"wrong\", func(t *testing.T) {\n\t\tt.Errorf(\"got %q\", Say())\n\t})\n\tt.Run(\"home\", func(t *testing.T) {\n\t\t" + HW + "\n\t})")
+TOOLS["go-v"] = dict(GO, raw="go test -v ./...")
+TOOLS["go-old"] = dict(GO)
+if KIND == "go-old":
+    def number(f):
+        return [int(n) for n in f.parts[-3].split(".")]
+    gos = sorted(pathlib.Path("/opt/hostedtoolcache/go").glob("*/x64/bin"), key=number)
+    print("go:", [str(g) for g in gos], flush=True)
+    env["PATH"] = f"{gos[0]}:{env['PATH']}"
+    env["GOTOOLCHAIN"] = "local"
 # The code itself writes in the home folder now, which works outside the sandbox.
 WRITES = dict(
     pytest="import os\ndef add(a, b):\n    open(os.path.expanduser('~/aim.txt'), 'w').write('A')\n    return a + b\ndef say():\n    return 'fine'\n",
@@ -188,6 +203,15 @@ def languages():
         "c-throws-new-home": ({file("fresh"): ["home"]}, "throws", "no_good"),
         "comment": ({}, "note", None),
     }
+    if KIND in ("go", "go-v", "go-old"):
+        cases |= {
+            "e-panics": ({file("fresh"): ["panics"]}, "good", "no_good"),
+            "e-wrong-then-panics": ({file("fresh"): ["wrong", "panics"]}, "good", "no_good"),
+            "e-wrong-then-goroutine-home": ({file("fresh"): ["wrong", "gohome"]}, "good", "no_good"),
+            "e-wrong-then-goroutine-words": ({file("fresh"): ["wrong", "gowords"]}, "good", "no_good"),
+            "e-goroutine-home": ({file("fresh"): ["gohome"]}, "good", "no_good"),
+            "e-subtests": ({file("fresh"): ["subs"]}, "good", "no_good"),
+        }
     if "works" in T:
         cases = {k: v for k, v in cases.items() if k.startswith("c")}
         write(base, {file("second"): tests(dict(T, body=dict(T["body"], second=T["body"]["new_ok"])), ["second"])})
@@ -252,6 +276,10 @@ def chains():
         "escaped-first-breaks": (f'{A} && Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js', {}, code(b=0), code(a=0, b=0), "no_good"),
         "escaped-old": (f'Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js && {A}', {}, code(a=0, b=0), code(a=0, b=0, extra="// note\n"), "failed_before"),
         "escaped-only-last": (f'{A} && Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js', {}, code(), code(b=0), "no_good"),
+        "date-old": ("npm run one && npm run last", dict(npm, one=f"date && {A}"), code(a=0), code(a=0, extra="// note\n"), "failed_before"),
+        "date-old-last-breaks": ("npm run one && npm run last", dict(npm, one=f"date && {A}"), code(a=0), code(a=0, b=0), "no_good"),
+        "date-breaks-in-the-same-step": ("npm run one && npm run lint", dict(npm, one=f"date && {A} b.test.js"), code(a=0), code(a=0, b=0), "no_good"),
+        "date-breaks-behind-the-same-step": ("npm run one && npm run lint", dict(npm, one=f"date && {A} && {B}"), code(a=0), code(a=0, b=0), "no_good"),
         "no-plain-chain": (f"cd . && {A} && {B}", {}, code(a=0), code(a=0, b=0), "no_good"),
         "pretest": (f"{A} && {B}", dict(pretest="node lint.js"), code(a=0), code(a=0, b=0), "no_good"),
         "three-one-new": (f"node lint.js && {A} && {B}", {}, code(a=0, extra=var), code(a=0, b=0, extra=var), "no_good"),
