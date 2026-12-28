@@ -45,20 +45,27 @@ jobs:
       fail-fast: false
       matrix:
         p:
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 1}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 2}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 3}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 4}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 5}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 6}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 7}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 8}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 9}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 10}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 11}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 12}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 13}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 14}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 15}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 16}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 17}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 18}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 19}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 20}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 21}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 22}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 23}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 24}
+          - {"name": "ardalis/SmartEnum", "id": "ardalis-SmartEnum", "beam": false, "round": 1}
+          - {"name": "ardalis/SmartEnum", "id": "ardalis-SmartEnum", "beam": false, "round": 2}
+          - {"name": "ardalis/SmartEnum", "id": "ardalis-SmartEnum", "beam": false, "round": 3}
+          - {"name": "ardalis/SmartEnum", "id": "ardalis-SmartEnum", "beam": false, "round": 4}
+          - {"name": "apache/commons-cli", "id": "apache-commons-cli", "beam": false, "round": 1}
+          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false, "round": 1}
+          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false, "round": 1}
+          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false, "round": 1}
+          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 1}
+          - {"name": "BurntSushi/ripgrep", "id": "BurntSushi-ripgrep", "beam": false, "round": 1}
+          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false, "round": 1}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
