@@ -897,5 +897,81 @@
   "truth": "dotnet test",
   "only_new": true,
   "key": "ardalis/SmartEnum"
+ },
+ {
+  "name": "tj/commander.js",
+  "sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721",
+  "lang": "JavaScript, node:test",
+  "file": "lib/suggestSimilar.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "const maxDistance = 3;",
+   "const maxDistance = 1;"
+  ],
+  "b2": [
+   "version(): string | undefined;",
+   "version(): number | undefined;"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "tj/commander.js-types",
+  "b2file": "typings/index.d.ts"
+ },
+ {
+  "name": "fastify/fastify-cors",
+  "sha": "6fd2bee30a118bf77a6177bcb9407c769dfaae92",
+  "lang": "JavaScript, node:test and c8",
+  "file": "vary.js",
+  "note": "// A harmless note.",
+  "b1": [
+   "'Fieldname contains invalid characters.'",
+   "'Fieldname is wrong.'"
+  ],
+  "b2": [
+   "maxAge?: number;",
+   "maxAge?: string;"
+  ],
+  "setup": "npm install --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "fastify/fastify-cors-types",
+  "b2file": "types/index.d.ts"
+ },
+ {
+  "name": "tj/commander.js",
+  "sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721",
+  "lang": "JavaScript, node:test",
+  "file": "typings/index.d.ts",
+  "note": "// A harmless note.",
+  "b1": [
+   "version(): string | undefined;",
+   "version(): number | undefined;"
+  ],
+  "b2": [
+   "const maxDistance = 3;",
+   "const maxDistance = 1;"
+  ],
+  "setup": "npm ci --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "tj/commander.js-types-first",
+  "b2file": "lib/suggestSimilar.js"
+ },
+ {
+  "name": "fastify/fastify-cors",
+  "sha": "6fd2bee30a118bf77a6177bcb9407c769dfaae92",
+  "lang": "JavaScript, node:test and c8",
+  "file": "types/index.d.ts",
+  "note": "// A harmless note.",
+  "b1": [
+   "maxAge?: number;",
+   "maxAge?: string;"
+  ],
+  "b2": [
+   "'Fieldname contains invalid characters.'",
+   "'Fieldname is wrong.'"
+  ],
+  "setup": "npm install --no-audit --no-fund",
+  "truth": "npm test",
+  "key": "fastify/fastify-cors-types-first",
+  "b2file": "vary.js"
  }
 ]
