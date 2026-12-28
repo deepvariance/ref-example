@@ -24,13 +24,10 @@
   "file": "src/requests/utils.py",
   "note": "# A harmless note.",
   "b1": [
-   "max(0, total_length - current_position)",
-   "max(0, total_length + current_position)"
-  ],
-  "b2": [
    "name[0] != \"<\"",
    "name[0] == \"<\""
   ],
+  "b2": null,
   "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements-dev.txt",
   "truth": ".venv/bin/python -m pytest -q",
   "key": "psf/requests"
@@ -740,5 +737,24 @@
   "truth": "npx jest",
   "key": "iamkun/dayjs-jest",
   "full": "npx jest"
+ },
+ {
+  "name": "spf13/cobra",
+  "sha": "88b30ab89da2d0d0abb153818746c5a2d30eccec",
+  "lang": "Go",
+  "file": "args.go",
+  "note": "// A harmless note.",
+  "b1": [
+   "if len(args) < n {",
+   "if len(args) <= n {"
+  ],
+  "b2": [
+   "if len(s) > 60 && !strings.Contains(s, \"\\n\") {",
+   "if len(s) > 6 && !strings.Contains(s, \"\\n\") {"
+  ],
+  "setup": "true",
+  "truth": "go test ./...",
+  "key": "spf13/cobra-two-packages",
+  "b2file": "doc/util.go"
  }
 ]
