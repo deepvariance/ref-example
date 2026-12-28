@@ -10,21 +10,18 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { repository: deepvariance/touchdown, ref: 677d40c4c0274860c6cba581ccbfd7176ca173cb, persist-credentials: false }
+        with: { repository: deepvariance/touchdown, ref: 0a8c9202b74cbc063759d728d4a1eb99fe7f5376, persist-credentials: false }
       - run: |
-          test "$(git rev-parse HEAD)" = 677d40c4c0274860c6cba581ccbfd7176ca173cb
+          test "$(git rev-parse HEAD)" = 0a8c9202b74cbc063759d728d4a1eb99fe7f5376
           sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools >/dev/null
           rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
           cargo build --release --locked --target x86_64-unknown-linux-musl
           mkdir new && cp target/x86_64-unknown-linux-musl/release/touchdown new/
-          git fetch -q --depth=1 origin 221c4d0f21a8098fc24d1a4e17f9d5457893567b && git checkout -q FETCH_HEAD
-          test "$(git rev-parse HEAD)" = 221c4d0f21a8098fc24d1a4e17f9d5457893567b
+          git fetch -q --depth=1 origin a70a9db0064b80409a90ef67b05485fbb9817ae8 && git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = a70a9db0064b80409a90ef67b05485fbb9817ae8
           cargo build --release --locked --target x86_64-unknown-linux-musl
           cp target/x86_64-unknown-linux-musl/release/touchdown new/last
-          git fetch -q --depth=1 origin 4bad3bdeec71dd4100ee6cdc6c227b2c51e76657 && git checkout -q FETCH_HEAD
-          test "$(git rev-parse HEAD)" = 4bad3bdeec71dd4100ee6cdc6c227b2c51e76657
-          cargo build --release --locked --target x86_64-unknown-linux-musl
-          cp target/x86_64-unknown-linux-musl/release/touchdown new/v8 && sha256sum new/*
+          sha256sum new/*
       - uses: actions/upload-artifact@v7
         with: { name: touchdown-new, path: new }
   aim:
@@ -35,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [go, go-v, chains]
+        kind: [pytest, node, chains]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -56,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [jest, jest-26, jest-29, jest-count, jest-file, vitest, vitest-quiet, vitest-2, vitest-count, vitest-file, nyc, nyc-file, nyc-summary, nyc-lcov, c8, c8-mocha, c8-100, pytest, pytest-missing, pytest-noreport, pytest-xml]
+        kind: [jest, jest-26, jest-29, jest-count, jest-file, vitest, vitest-quiet, vitest-2, vitest-count, vitest-file, nyc, nyc-file, nyc-summary, nyc-lcov, c8, c8-mocha, c8-100, pytest, pytest-missing, pytest-noreport, pytest-xml, pytest-r-xml, pytest-r-html, pytest-r-json, pytest-r-lcov, pytest-r-junit, pytest-r-all, pytest-r-none, jest-junit, go-report]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -69,28 +66,3 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'cov-${{ matrix.kind }}', path: out }
-  trial:
-    needs: build
-    name: ${{ matrix.p.name }} ${{ matrix.p.round }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        p:
-          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 1}
-          - {"name": "iamkun/dayjs+cover", "id": "iamkun-dayjs-cover", "beam": false, "round": 1}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: { name: touchdown-new, path: new }
-      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
-        if: matrix.p.beam
-        with: { otp-version: '27', elixir-version: '1.18' }
-      - run: bash trial/setup.sh
-      - run: python3 -I trial/run.py "$NAME" "$ROUND"
-        env: { NAME: '${{ matrix.p.name }}', ROUND: '${{ matrix.p.round }}' }
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: '${{ matrix.p.id }}-${{ matrix.p.round }}', path: out }

@@ -65,7 +65,7 @@ def _judge(d, name, expect, raw, dotenv):
         left = run("sleep 0.2; pgrep -af td-new/ | grep -v pgrep", d).stdout
         v = json.loads(lines[-1]) if lines else {"verdict": "none", "reason": t.stderr[-500:]}
         after = run("git status --porcelain", d).stdout
-        results.append(dict(left=left, name=name, expect=expect, which=which, seconds=s, ref=v,
+        results.append(dict(left=left, leak=[l[:600] for l in (t.stdout + t.stderr).splitlines() if "touchdown-ref-" in l], name=name, expect=expect, which=which, seconds=s, ref=v,
                             own_exit=own and own.returncode, touched=None if after == status else after,
                             dotenv=(d / ".env").read_text() if (d / ".env").exists() else None))
         print(json.dumps({k: results[-1][k] for k in ("name", "which", "expect", "seconds", "touched")}), v["verdict"], v.get("reason"),
