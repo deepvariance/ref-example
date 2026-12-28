@@ -130,9 +130,10 @@ def case(name, expect, since=None):
                 continue
             code, text, s = sh(f"{PROGRAMS[which]} ref --json{more}{extra}", f"{name}-ref-{how}-{which}", merge=False)
             lines = [l for l in text.splitlines() if l.startswith("{")]
+            left = subprocess.run("sleep 0.2; pgrep -af td-new/ | grep -v pgrep", shell=True, capture_output=True, text=True).stdout
             verdict = json.loads(lines[-1]) if lines and code != "time" else {"verdict": "none"}
             note(case=name, expect=expect, how=how, which=which, first=which == order[0], exit=code,
-                 seconds_all=s, ref=verdict)
+                 seconds_all=s, left=left, ref=verdict)
             if which == "new":
                 answer = verdict
     if ROUND == 1 and answer.get("verdict") == "no_call":

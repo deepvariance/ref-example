@@ -10,15 +10,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { repository: deepvariance/touchdown, ref: 960ab68263bc6cb1944d461cd88f570677dad3fc, persist-credentials: false }
+        with: { repository: deepvariance/touchdown, ref: dca343682dfbd531a979ad07f4c0310255007d56, persist-credentials: false }
       - run: |
-          test "$(git rev-parse HEAD)" = 960ab68263bc6cb1944d461cd88f570677dad3fc
+          test "$(git rev-parse HEAD)" = dca343682dfbd531a979ad07f4c0310255007d56
           sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools >/dev/null
           rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
           cargo build --release --locked --target x86_64-unknown-linux-musl
           mkdir new && cp target/x86_64-unknown-linux-musl/release/touchdown new/
-          git fetch -q --depth=1 origin 4bad3bdeec71dd4100ee6cdc6c227b2c51e76657 && git checkout -q FETCH_HEAD
-          test "$(git rev-parse HEAD)" = 4bad3bdeec71dd4100ee6cdc6c227b2c51e76657
+          git fetch -q --depth=1 origin 960ab68263bc6cb1944d461cd88f570677dad3fc && git checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 960ab68263bc6cb1944d461cd88f570677dad3fc
           cargo build --release --locked --target x86_64-unknown-linux-musl
           cp target/x86_64-unknown-linux-musl/release/touchdown new/last && sha256sum new/*
       - uses: actions/upload-artifact@v7
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [pytest, go, cargo, jest, jest-groups, vitest, vitest-groups, node]
+        kind: [pytest, go, cargo, jest, jest-groups, vitest, vitest-groups, node, jest-each, jest-quote, vitest-each, vitest-quote, chains]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -40,7 +40,42 @@ jobs:
       - run: bash trial/setup.sh
       - run: python3 -m pip install --quiet --user --break-system-packages pytest
         if: startsWith(matrix.kind, 'pytest')
-      - run: python3 -I trial/aim.py ${{ matrix.kind }} d-,a-home,a-two,b-expects
+      - run: python3 -I trial/aim.py ${{ matrix.kind }} d-,ab-,b-,c-
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: 'aim-${{ matrix.kind }}', path: out }
+  trial:
+    needs: build
+    name: ${{ matrix.p.name }} ${{ matrix.p.round }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        p:
+          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 1}
+          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 2}
+          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 3}
+          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 1}
+          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 2}
+          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 3}
+          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 1}
+          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 2}
+          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 3}
+          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 1}
+          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 2}
+          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 3}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with: { name: touchdown-new, path: new }
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124
+        if: matrix.p.beam
+        with: { otp-version: '27', elixir-version: '1.18' }
+      - run: bash trial/setup.sh
+      - run: python3 -I trial/run.py "$NAME" "$ROUND"
+        env: { NAME: '${{ matrix.p.name }}', ROUND: '${{ matrix.p.round }}' }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: '${{ matrix.p.id }}-${{ matrix.p.round }}', path: out }
