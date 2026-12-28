@@ -19,3 +19,4 @@ mkdir -p "$HOME/td-new"
 install -m 755 new/touchdown "$HOME/td-new/touchdown"
 sha256sum "$HOME/td-new/touchdown"
 "$HOME/td-new/touchdown" --version
+if [ -f new/last ]; then install -m 755 new/last "$HOME/td-new/last"; fi

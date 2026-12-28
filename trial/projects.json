@@ -859,5 +859,24 @@
   "truth": ".venv/bin/python -m pytest -q",
   "key": "psf/requests-D",
   "only": "D"
+ },
+ {
+  "name": "pallets/flask",
+  "sha": "22d924701a6ae2e4cd01e9a15bbaf3946094af65",
+  "lang": "Python, pytest",
+  "file": "src/flask/helpers.py",
+  "note": "# A harmless note.",
+  "b1": [
+   "return current_app.response_class()",
+   "return None"
+  ],
+  "b2": [
+   "return bool(val and",
+   "return not bool(val and"
+  ],
+  "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . asgiref greenlet 'pytest<9' python-dotenv && printf 'import not_there\\n' > tests/test_old_file.py && git add tests/test_old_file.py && git -c user.name=trial -c user.email=trial@example.com commit -q --no-verify -m 'A file that does not load' -- tests/test_old_file.py",
+  "truth": ".venv/bin/python -m pytest -q",
+  "key": "pallets/flask-one-file",
+  "full": ".venv/bin/python -m pytest -q --continue-on-collection-errors"
  }
 ]

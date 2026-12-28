@@ -10,7 +10,9 @@ out.mkdir(exist_ok=True)
 home = pathlib.Path.home()
 touchdown = next(str(f) for f in (home / "td").rglob("touchdown") if f.is_file())
 ROUND = int(sys.argv[2])
-PROGRAMS = {"old": touchdown, "new": str(home / "td-new/touchdown")}
+# "old" is v0.7.1, or the build before this one where the workflow made both.
+last = home / "td-new/last"
+PROGRAMS = {"old": str(last) if last.exists() else touchdown, "new": str(home / "td-new/touchdown")}
 root = home / "work-on" / p["name"].split("/")[1]
 
 # As on a developer's computer: nothing in the environment says that this is a runner.
