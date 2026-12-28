@@ -20,3 +20,5 @@ install -m 755 new/touchdown "$HOME/td-new/touchdown"
 sha256sum "$HOME/td-new/touchdown"
 "$HOME/td-new/touchdown" --version
 if [ -f new/last ]; then install -m 755 new/last "$HOME/td-new/last"; fi
+
+if [ -f new/v8 ]; then install -m 755 new/v8 "$HOME/td-new/v8"; fi
