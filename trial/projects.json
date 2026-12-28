@@ -69,7 +69,8 @@
   ],
   "setup": "python3 -m venv .venv && .venv/bin/pip install -q -e . asgiref greenlet pytest python-dotenv",
   "truth": ".venv/bin/python -m pytest -q",
-  "key": "pallets/flask"
+  "key": "pallets/flask",
+  "full": ".venv/bin/python -m pytest -q --continue-on-collection-errors"
  },
  {
   "name": "expressjs/express",

@@ -10,9 +10,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { repository: deepvariance/touchdown, ref: a9b45f8f5ce0146c06baa6d3546a14a5ba05295d, persist-credentials: false }
+        with: { repository: deepvariance/touchdown, ref: 4061662fcd2718683c4aa0b7b8b4716c58a4ec04, persist-credentials: false }
       - run: |
-          test "$(git rev-parse HEAD)" = a9b45f8f5ce0146c06baa6d3546a14a5ba05295d
+          test "$(git rev-parse HEAD)" = 4061662fcd2718683c4aa0b7b8b4716c58a4ec04
           sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools >/dev/null
           rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
           cargo build --release --locked --target x86_64-unknown-linux-musl
@@ -34,61 +34,76 @@ jobs:
         with: { name: tiny, path: out }
   trial:
     needs: build
-    name: ${{ matrix.p.name }} ${{ matrix.round }}
+    name: ${{ matrix.p.name }} ${{ matrix.p.round }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        round: [1, 2, 3]
         p:
-          - {"name": "pallets/click", "id": "pallets-click", "beam": false}
-          - {"name": "kjd/idna", "id": "kjd-idna", "beam": false}
-          - {"name": "python-attrs/attrs", "id": "python-attrs-attrs", "beam": false}
-          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false}
-          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false}
-          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false}
-          - {"name": "immerjs/immer", "id": "immerjs-immer", "beam": false}
-          - {"name": "pmndrs/zustand", "id": "pmndrs-zustand", "beam": false}
-          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false}
-          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false}
-          - {"name": "unjs/ufo", "id": "unjs-ufo", "beam": false}
-          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false}
-          - {"name": "serde-rs/json", "id": "serde-rs-json", "beam": false}
-          - {"name": "BurntSushi/ripgrep", "id": "BurntSushi-ripgrep", "beam": false}
-          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false}
-          - {"name": "spf13/cobra", "id": "spf13-cobra", "beam": false}
-          - {"name": "gin-gonic/gin", "id": "gin-gonic-gin", "beam": false}
-          - {"name": "apache/commons-cli", "id": "apache-commons-cli", "beam": false}
-          - {"name": "jhy/jsoup", "id": "jhy-jsoup", "beam": false}
-          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false}
-          - {"name": "rack/rack", "id": "rack-rack", "beam": false}
-          - {"name": "lostisland/faraday", "id": "lostisland-faraday", "beam": false}
-          - {"name": "rails/thor", "id": "rails-thor", "beam": false}
-          - {"name": "ruby-i18n/i18n", "id": "ruby-i18n-i18n", "beam": false}
-          - {"name": "Seldaek/monolog", "id": "Seldaek-monolog", "beam": false}
-          - {"name": "nikic/PHP-Parser", "id": "nikic-PHP-Parser", "beam": false}
-          - {"name": "spatie/url", "id": "spatie-url", "beam": false}
-          - {"name": "elixir-plug/plug", "id": "elixir-plug-plug", "beam": true}
-          - {"name": "dashbitco/nimble_options", "id": "dashbitco-nimble_options", "beam": true}
-          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false}
-          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false}
-          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false}
-          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false}
-          - {"name": "BurntSushi/ripgrep-globset", "id": "BurntSushi-ripgrep-globset", "beam": false}
-          - {"name": "gruns/furl", "id": "gruns-furl", "beam": false}
-          - {"name": "ljharb/qs", "id": "ljharb-qs", "beam": false}
-          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false}
-          - {"name": "dtolnay/anyhow-hidden", "id": "dtolnay-anyhow-hidden", "beam": false}
-          - {"name": "BurntSushi/ripgrep-hidden", "id": "BurntSushi-ripgrep-hidden", "beam": false}
-          - {"name": "iamkun/dayjs-jest", "id": "iamkun-dayjs-jest", "beam": false}
-          - {"name": "spf13/cobra-two-packages", "id": "spf13-cobra-two-packages", "beam": false}
-          - {"name": "DaveGamble/cJSON-no-build", "id": "DaveGamble-cJSON-no-build", "beam": false}
-          - {"name": "DaveGamble/cJSON-syntax", "id": "DaveGamble-cJSON-syntax", "beam": false}
-          - {"name": "psf/requests-A", "id": "psf-requests-A", "beam": false}
-          - {"name": "psf/requests-B", "id": "psf-requests-B", "beam": false}
-          - {"name": "psf/requests-C", "id": "psf-requests-C", "beam": false}
-          - {"name": "psf/requests-D", "id": "psf-requests-D", "beam": false}
+          - {"name": "pallets/click", "id": "pallets-click", "beam": false, "round": 1}
+          - {"name": "kjd/idna", "id": "kjd-idna", "beam": false, "round": 1}
+          - {"name": "python-attrs/attrs", "id": "python-attrs-attrs", "beam": false, "round": 1}
+          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false, "round": 1}
+          - {"name": "expressjs/express", "id": "expressjs-express", "beam": false, "round": 1}
+          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false, "round": 1}
+          - {"name": "immerjs/immer", "id": "immerjs-immer", "beam": false, "round": 1}
+          - {"name": "pmndrs/zustand", "id": "pmndrs-zustand", "beam": false, "round": 1}
+          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false, "round": 1}
+          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false, "round": 1}
+          - {"name": "unjs/ufo", "id": "unjs-ufo", "beam": false, "round": 1}
+          - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false, "round": 1}
+          - {"name": "serde-rs/json", "id": "serde-rs-json", "beam": false, "round": 1}
+          - {"name": "BurntSushi/ripgrep", "id": "BurntSushi-ripgrep", "beam": false, "round": 1}
+          - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false, "round": 1}
+          - {"name": "spf13/cobra", "id": "spf13-cobra", "beam": false, "round": 1}
+          - {"name": "gin-gonic/gin", "id": "gin-gonic-gin", "beam": false, "round": 1}
+          - {"name": "apache/commons-cli", "id": "apache-commons-cli", "beam": false, "round": 1}
+          - {"name": "jhy/jsoup", "id": "jhy-jsoup", "beam": false, "round": 1}
+          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false, "round": 1}
+          - {"name": "rack/rack", "id": "rack-rack", "beam": false, "round": 1}
+          - {"name": "lostisland/faraday", "id": "lostisland-faraday", "beam": false, "round": 1}
+          - {"name": "rails/thor", "id": "rails-thor", "beam": false, "round": 1}
+          - {"name": "ruby-i18n/i18n", "id": "ruby-i18n-i18n", "beam": false, "round": 1}
+          - {"name": "Seldaek/monolog", "id": "Seldaek-monolog", "beam": false, "round": 1}
+          - {"name": "nikic/PHP-Parser", "id": "nikic-PHP-Parser", "beam": false, "round": 1}
+          - {"name": "spatie/url", "id": "spatie-url", "beam": false, "round": 1}
+          - {"name": "elixir-plug/plug", "id": "elixir-plug-plug", "beam": true, "round": 1}
+          - {"name": "dashbitco/nimble_options", "id": "dashbitco-nimble_options", "beam": true, "round": 1}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 1}
+          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false, "round": 1}
+          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false, "round": 1}
+          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 1}
+          - {"name": "BurntSushi/ripgrep-globset", "id": "BurntSushi-ripgrep-globset", "beam": false, "round": 1}
+          - {"name": "gruns/furl", "id": "gruns-furl", "beam": false, "round": 1}
+          - {"name": "ljharb/qs", "id": "ljharb-qs", "beam": false, "round": 1}
+          - {"name": "iamkun/dayjs", "id": "iamkun-dayjs", "beam": false, "round": 1}
+          - {"name": "dtolnay/anyhow-hidden", "id": "dtolnay-anyhow-hidden", "beam": false, "round": 1}
+          - {"name": "BurntSushi/ripgrep-hidden", "id": "BurntSushi-ripgrep-hidden", "beam": false, "round": 1}
+          - {"name": "iamkun/dayjs-jest", "id": "iamkun-dayjs-jest", "beam": false, "round": 1}
+          - {"name": "spf13/cobra-two-packages", "id": "spf13-cobra-two-packages", "beam": false, "round": 1}
+          - {"name": "DaveGamble/cJSON-no-build", "id": "DaveGamble-cJSON-no-build", "beam": false, "round": 1}
+          - {"name": "DaveGamble/cJSON-syntax", "id": "DaveGamble-cJSON-syntax", "beam": false, "round": 1}
+          - {"name": "psf/requests-A", "id": "psf-requests-A", "beam": false, "round": 1}
+          - {"name": "psf/requests-B", "id": "psf-requests-B", "beam": false, "round": 1}
+          - {"name": "psf/requests-C", "id": "psf-requests-C", "beam": false, "round": 1}
+          - {"name": "psf/requests-D", "id": "psf-requests-D", "beam": false, "round": 1}
+          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false, "round": 2}
+          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false, "round": 2}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 2}
+          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false, "round": 2}
+          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false, "round": 2}
+          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 2}
+          - {"name": "DaveGamble/cJSON-no-build", "id": "DaveGamble-cJSON-no-build", "beam": false, "round": 2}
+          - {"name": "DaveGamble/cJSON-syntax", "id": "DaveGamble-cJSON-syntax", "beam": false, "round": 2}
+          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false, "round": 3}
+          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false, "round": 3}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false, "round": 3}
+          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false, "round": 3}
+          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false, "round": 3}
+          - {"name": "pallets/flask-pytest8", "id": "pallets-flask-pytest8", "beam": false, "round": 3}
+          - {"name": "DaveGamble/cJSON-no-build", "id": "DaveGamble-cJSON-no-build", "beam": false, "round": 3}
+          - {"name": "DaveGamble/cJSON-syntax", "id": "DaveGamble-cJSON-syntax", "beam": false, "round": 3}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -99,7 +114,7 @@ jobs:
         with: { otp-version: '27', elixir-version: '1.18' }
       - run: bash trial/setup.sh
       - run: python3 -I trial/run.py "$NAME" "$ROUND"
-        env: { NAME: '${{ matrix.p.name }}', ROUND: '${{ matrix.round }}' }
+        env: { NAME: '${{ matrix.p.name }}', ROUND: '${{ matrix.p.round }}' }
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: '${{ matrix.p.id }}-${{ matrix.round }}', path: out }
+        with: { name: '${{ matrix.p.id }}-${{ matrix.p.round }}', path: out }
