@@ -13,12 +13,39 @@ jobs:
       fail-fast: false
       matrix:
         p:
+          - {"name": "pallets/click", "id": "pallets-click", "beam": false}
+          - {"name": "psf/requests", "id": "psf-requests", "beam": false}
           - {"name": "kjd/idna", "id": "kjd-idna", "beam": false}
+          - {"name": "python-attrs/attrs", "id": "python-attrs-attrs", "beam": false}
+          - {"name": "pallets/flask", "id": "pallets-flask", "beam": false}
           - {"name": "expressjs/express", "id": "expressjs-express", "beam": false}
+          - {"name": "tj/commander.js", "id": "tj-commander.js", "beam": false}
+          - {"name": "immerjs/immer", "id": "immerjs-immer", "beam": false}
+          - {"name": "pmndrs/zustand", "id": "pmndrs-zustand", "beam": false}
+          - {"name": "chalk/chalk", "id": "chalk-chalk", "beam": false}
+          - {"name": "fastify/fastify-cors", "id": "fastify-fastify-cors", "beam": false}
+          - {"name": "unjs/ufo", "id": "unjs-ufo", "beam": false}
           - {"name": "dtolnay/anyhow", "id": "dtolnay-anyhow", "beam": false}
+          - {"name": "serde-rs/json", "id": "serde-rs-json", "beam": false}
+          - {"name": "BurntSushi/ripgrep", "id": "BurntSushi-ripgrep", "beam": false}
           - {"name": "gorilla/mux", "id": "gorilla-mux", "beam": false}
+          - {"name": "spf13/cobra", "id": "spf13-cobra", "beam": false}
+          - {"name": "gin-gonic/gin", "id": "gin-gonic-gin", "beam": false}
+          - {"name": "apache/commons-cli", "id": "apache-commons-cli", "beam": false}
+          - {"name": "jhy/jsoup", "id": "jhy-jsoup", "beam": false}
+          - {"name": "hamcrest/JavaHamcrest", "id": "hamcrest-JavaHamcrest", "beam": false}
+          - {"name": "rack/rack", "id": "rack-rack", "beam": false}
+          - {"name": "lostisland/faraday", "id": "lostisland-faraday", "beam": false}
           - {"name": "rails/thor", "id": "rails-thor", "beam": false}
+          - {"name": "ruby-i18n/i18n", "id": "ruby-i18n-i18n", "beam": false}
+          - {"name": "Seldaek/monolog", "id": "Seldaek-monolog", "beam": false}
+          - {"name": "nikic/PHP-Parser", "id": "nikic-PHP-Parser", "beam": false}
           - {"name": "spatie/url", "id": "spatie-url", "beam": false}
+          - {"name": "elixir-plug/plug", "id": "elixir-plug-plug", "beam": true}
+          - {"name": "dashbitco/nimble_options", "id": "dashbitco-nimble_options", "beam": true}
+          - {"name": "ardalis/GuardClauses", "id": "ardalis-GuardClauses", "beam": false}
+          - {"name": "DaveGamble/cJSON", "id": "DaveGamble-cJSON", "beam": false}
+          - {"name": "apple/swift-algorithms", "id": "apple-swift-algorithms", "beam": false}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
