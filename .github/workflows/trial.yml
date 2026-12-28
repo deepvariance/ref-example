@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [pytest, go, cargo, jest, jest-groups, vitest, vitest-groups, node]
+        kind: [jest-each, jest-quote, vitest-each, vitest-quote, node-each, node-quote, pytest-each, go-each]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
@@ -39,7 +39,7 @@ jobs:
         with: { name: touchdown-new, path: new }
       - run: bash trial/setup.sh
       - run: python3 -m pip install --quiet --user --break-system-packages pytest
-        if: matrix.kind == 'pytest'
+        if: startsWith(matrix.kind, 'pytest')
       - run: python3 -I trial/aim.py ${{ matrix.kind }}
       - uses: actions/upload-artifact@v7
         if: always()

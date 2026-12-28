@@ -36,7 +36,7 @@ def write(d, files):
 def judge(d, name, expect, raw=None, before=None):
     """Twice where there is a `.env` to think of: without one, and with one that Git ignores."""
     _judge(d, name, expect, raw, False)
-    if raw and "home" not in name:
+    if raw and "home" not in name and "works" not in TOOLS[KIND]:
         (d / ".git/info/exclude").write_text(".env\n")
         _judge(d, name + "+env", expect, raw, True)
 
@@ -123,10 +123,18 @@ VITD = dict(VIT, one=JESTD["one"])
 NODE = dict(JS, raw="node --test", one=JEST["one"], files={"package.json": json.dumps(dict(name="app", scripts=dict(test="node --test"))), ".gitignore": "x\n"},
             head="const test = require('node:test');\nconst assert = require('assert');\nconst expect = (a) => ({ toBe: (b) => assert.strictEqual(a, b) });\n" + HEAD)
 TOOLS = {"pytest": PY, "go": GO, "cargo": RUST, "jest": JEST, "jest-groups": JESTD, "vitest": VIT, "vitest-groups": VITD, "node": NODE}
+# An old test whose name is not in the file as the tool prints it, and a second old file.
+EACH = "\ntest.each([[2, 2]])('adds %i and %i', (a, b) => {\n  expect(app.add(a, b)).toBe(4);\n});\n"
+QUOTE = "\ntest('doesn\\'t lose one', () => {\n  expect(app.add(2, 2)).toBe(4);\n});\n"
+for k, t in dict(jest=JEST, vitest=VIT, node=NODE).items():
+    TOOLS[k + "-each"] = dict(t, works=EACH if k != "node" else "\nfor (const n of [2]) test(`adds ${n}`, () => {\n  expect(app.add(n, 2)).toBe(4);\n});\n")
+    TOOLS[k + "-quote"] = dict(t, works=QUOTE)
+TOOLS["pytest-each"] = dict(PY, works="\nimport pytest\nclass TestAll:\n    @pytest.mark.parametrize('a', [2])\n    def test_works(self, a):\n        assert app.add(a, 2) == 4\n")
+TOOLS["go-each"] = dict(GO, works="\nfunc Test_works(t *testing.T) {\n\tfor _, a := range []int{2} {\n\t\tt.Run(\"adds two\", func(t *testing.T) {\n\t\t\tif n := Add(a, 2); n != 4 {\n\t\t\t\tt.Fatalf(\"got %d\", n)\n\t\t\t}\n\t\t})\n\t}\n}\n")
 
 
 def tests(T, names):
-    return T["head"] + "".join(T["one"] % (n, T["body"][n]) for n in names)
+    return T["head"] + "".join(T["works"] if n == "works" and "works" in T else T["one"] % (n, T["body"][n]) for n in names)
 
 
 def languages():
@@ -162,6 +170,9 @@ def languages():
         "c-throws-new-home": ({file("fresh"): ["home"]}, "throws", "no_good"),
         "comment": ({}, "note", None),
     }
+    if "works" in T:
+        cases = {k: v for k, v in cases.items() if k.startswith("c")}
+        write(base, {file("second"): tests(dict(T, body=dict(T["body"], second=T["body"]["new_ok"])), ["second"])})
     for old in (False, True):
         for name, (new, code, expect) in cases.items():
             full = f"{KIND}-{name}{'-old' if old else ''}"
@@ -173,7 +184,7 @@ def languages():
             commit(d, "base")
             for f, names in new.items():
                 write(d, {f: tests(T, names if names else first + ["new_ok"])})
-            write(d, {T["code"]: T[code] if code != "note" else T["good"] + ("# note\n" if KIND == "pytest" else "// note\n")})
+            write(d, {T["code"]: T[code] if code != "note" else T["good"] + ("# note\n" if KIND.startswith("pytest") else "// note\n")})
             judge(d, full, expect or ("failed_before" if old else "touchdown"), T["raw"])
             shutil.rmtree(d)
 
