@@ -64,6 +64,6 @@ printf 'import unittest, calc\nclass T(unittest.TestCase):\n    def test_two(sel
 ref "e. no pytest, unittest is green"; want "NO CALL No tests ran."; none "TOUCHDOWN"
 printf 'def add(a, b):\n    return a - b\n' >calc.py
 ref "e. no pytest, a test of unittest is broken"; want "NO GOOD 1 test fails."; want "Tests that need pytest did not run."
-save broken; sleep 2; echo x >other.txt
+echo one >notes.txt; save broken; echo two >notes.txt
 ref "e. no pytest, it was broken before"; want "FAILED BEFORE TOO"; want "Tests that need pytest did not run."
 echo; [ $bad = 0 ] && echo "ALL AS EXPECTED" || echo "SOMETHING IS WRONG"; exit $bad

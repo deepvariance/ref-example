@@ -18,6 +18,10 @@ jobs:
           cargo build --release --locked --target x86_64-unknown-linux-musl
           mkdir new && cp target/x86_64-unknown-linux-musl/release/touchdown docs/linux.md new/
           sha256sum new/*
+          # Can a program that is built like the release see when a file was made?
+          printf 'fn main() { println!("{:?}", std::fs::metadata("Cargo.toml").unwrap().created()); }' > "$RUNNER_TEMP/made.rs"
+          rustc -o "$RUNNER_TEMP/made" "$RUNNER_TEMP/made.rs" && echo "gnu: $("$RUNNER_TEMP/made")"
+          rustc --target x86_64-unknown-linux-musl -o "$RUNNER_TEMP/made" "$RUNNER_TEMP/made.rs" && echo "musl: $("$RUNNER_TEMP/made")"
       - uses: actions/upload-artifact@v7
         with: { name: touchdown-new, path: new }
   first:
