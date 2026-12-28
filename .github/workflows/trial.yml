@@ -1,42 +1,25 @@
-name: Trial of touchdown ref
+name: Trial of programs left behind
 on:
   push:
     branches: [trial]
 permissions:
   contents: read
 jobs:
-  build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { repository: deepvariance/touchdown, ref: ceb56ecd5e9780b7ac0815f30911410a548f4e18, persist-credentials: false }
-      - run: |
-          test "$(git rev-parse HEAD)" = ceb56ecd5e9780b7ac0815f30911410a548f4e18
-          sudo apt-get update -qq && sudo apt-get install -y -qq musl-tools >/dev/null
-          rustup toolchain install stable --profile minimal --target x86_64-unknown-linux-musl
-          cargo build --release --locked --target x86_64-unknown-linux-musl
-          mkdir new && cp target/x86_64-unknown-linux-musl/release/touchdown new/
-          git fetch -q --depth=1 origin 9b0cd7d36c8ebdb0dd77d7d88675a8f536e277b1 && git checkout -q FETCH_HEAD
-          test "$(git rev-parse HEAD)" = 9b0cd7d36c8ebdb0dd77d7d88675a8f536e277b1
-          cargo build --release --locked --target x86_64-unknown-linux-musl
-          cp target/x86_64-unknown-linux-musl/release/touchdown new/last
-          sha256sum new/*
-      - uses: actions/upload-artifact@v7
-        with: { name: touchdown-new, path: new }
-  snap:
-    needs: build
-    name: snap ${{ matrix.kind }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
+  loop:
     strategy:
       fail-fast: false
       matrix:
-        kind: [26, 29, 30]
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+        rev: [08b7926f3743b93c847f9231beb3f2fd265fa4c6, ab1fd3a6c0a8741cf0e69d04cd0cc3f6f42329f6]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with: { name: touchdown-new, path: new }
-      - run: bash trial/setup.sh
-      - run: bash trial/snap.sh ${{ matrix.kind }}
+        with: { repository: deepvariance/touchdown, ref: "${{ matrix.rev }}", persist-credentials: false }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap >/dev/null
+          rustup toolchain install stable --profile minimal
+          cargo test --locked -p touchdown-core --lib --no-run
+          T=$(ls -t target/debug/deps/touchdown_core-* | grep -v '\.d$' | head -1)
+          mkdir logs; end=$((SECONDS+150))
+          for w in $(seq 12); do ( n=0; bad=0; while [ $SECONDS -lt $end ]; do n=$((n+1)); "$T" says_what_a_command_left_behind > logs/$w.$n 2>&1 || { bad=$((bad+1)); grep -A3 panicked logs/$w.$n; }; done; echo "RUNS $n BAD $bad" ) & done; wait
