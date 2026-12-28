@@ -4,7 +4,7 @@ import glob, json, os, pathlib, re, signal, subprocess, sys, time
 BEGAN = time.time()
 LAST = 12.5 * 60  # seconds. After that no new step starts.
 here = pathlib.Path(__file__).resolve().parent
-p = next(x for x in json.load(open(here / "projects.json")) if x["name"] == sys.argv[1])
+p = next(x for x in json.load(open(here / "projects.json")) if x["key"] == sys.argv[1])
 out = here.parent / "out"
 out.mkdir(exist_ok=True)
 home = pathlib.Path.home()
@@ -41,7 +41,7 @@ def sh(line, name, limit=420, merge=True):
 def note(**k):
     done.append(k)
     with open(out / "result.json", "w") as f:
-        json.dump({"project": p["name"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "steps": done},
+        json.dump({"project": p["key"], "sha": p["sha"], "lang": p["lang"], "own": p["truth"], "steps": done},
                   f, indent=1)
     print(json.dumps(k)[:3000], flush=True)
 
@@ -64,6 +64,35 @@ def change(kind):
     f.write_bytes(t.encode())
 
 
+def failures(text):
+    """Lines with which test tools name a failure, without numbers that change from run to run."""
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    sign = (r"^\s*(FAILED|ERROR|FAIL)[: ]|✖ |^\s*not ok|--- FAIL|\.\.\. FAILED|^\s*\d+\) |^\s*● |^rspec "
+            r"|\[FAIL\]|^\S+ > .* FAILED|^\[ERROR\] +\S*Test|error: -\[|: error: |^\s*• |^\*\*\*|\*\*\*Failed|^\s*[×✕] ")
+    lines = [l.strip() for l in text.splitlines() if re.search(sign, l)]
+    return {re.sub(r"\d[\d.]*", "N", l)[:200] for l in lines}
+
+
+BOX = ("CI=1 NO_COLOR=1 bwrap --die-with-parent --unshare-pid --unshare-net --ro-bind / / --dev /dev --proc /proc "
+       f"--bind {root} {root} --bind /tmp /tmp")
+seen = {}
+
+
+def look(name, reason):
+    """What the tests print without the network, here and in a fresh clone. Only to explain a verdict."""
+    if late():
+        return
+    if "do not know since when" in reason:
+        line = f"rm -rf /tmp/clean && git clone -q {root} /tmp/clean/{root.name} && cd /tmp/clean/{root.name}"
+        for d in (".venv", "node_modules"):
+            line += f" && if [ -d {root}/{d} ]; then cp -a {root}/{d} .; fi"
+        code, _, _ = sh(f"({line}) && {BOX} --chdir /tmp/clean/{root.name} bash -c '{p['truth']}'", f"{name}-clone")
+        note(case=name, clone_exit=code)
+    else:
+        code, _, _ = sh(f"{BOX} --chdir {root} bash -c '{p['truth']}'", f"{name}-boxed")
+        note(case=name, boxed_exit=code)
+
+
 def late():
     return time.time() - BEGAN > LAST
 
@@ -71,8 +100,11 @@ def late():
 def case(name, expect, since=None):
     if late():
         return note(case=name, skipped="no time left")
-    code, _, s = sh(p["truth"], f"{name}-own")
-    note(case=name, expect=expect, own_exit=code, own_seconds=s)
+    code, text, s = sh(p["truth"], f"{name}-own")
+    seen[name] = failures(text)
+    past = seen.get({"A": "untouched", "B": "untouched", "C": "B-broken", "D": "C-failed-before"}[name[0]], set())
+    note(case=name, expect=expect, own_exit=code, own_seconds=s, own_failures=len(seen[name]),
+         own_new=sorted(seen[name] - past)[:5])
     if late():
         return note(case=name, skipped="no time left for ref")
     more = f" --since {since}" if since else ""
@@ -84,6 +116,8 @@ def case(name, expect, since=None):
         # With the project's own command only if Touchdown chose another one, or none.
         if verdict.get("check") == p["truth"] or late():
             break
+    if verdict["verdict"] == "no_call" or "since when" in (verdict.get("reason") or ""):
+        look(name, verdict["reason"])
 
 
 root.mkdir(parents=True)
@@ -95,7 +129,9 @@ note(step="setup", exit=code, seconds=s, status=git("status", "--porcelain")[:50
 if code != 0:
     raise SystemExit("setup failed: " + json.dumps(text[-1500:]))
 code, text, s = sh(p["truth"], "untouched-own")
-note(step="untouched", own_exit=code, seconds=s, status=git("status", "--porcelain")[:500], tail=text[-600:])
+seen["untouched"] = failures(text)
+ignored = [l for l in git("status", "--porcelain", "--ignored").splitlines() if l.startswith("!!")]
+note(step="untouched", ignored=ignored[:20], own_exit=code, seconds=s, status=git("status", "--porcelain")[:500], tail=text[-600:])
 
 # A: a comment, not committed.
 change("note")
