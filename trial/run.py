@@ -2,7 +2,7 @@
 import glob, json, os, pathlib, re, signal, subprocess, sys, time
 
 BEGAN = time.time()
-LAST = 12.5 * 60  # seconds. After that no new step starts.
+LAST = 24 * 60  # seconds. After that no new step starts.
 here = pathlib.Path(__file__).resolve().parent
 p = next(x for x in json.load(open(here / "projects.json")) if x["key"] == sys.argv[1])
 out = here.parent / "out"

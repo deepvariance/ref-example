@@ -134,6 +134,7 @@ TOOLS["go-each"] = dict(GO, works="\nfunc Test_works(t *testing.T) {\n\tfor _, a
 
 
 def tests(T, names):
+    T = dict(T, body=dict(T["body"], home2=T["body"]["home"]))
     return T["head"] + "".join(T["works"] if n == "works" and "works" in T else T["one"] % (n, T["body"][n]) for n in names)
 
 
@@ -164,6 +165,7 @@ def languages():
         "c-throws-new-closed": ({file("fresh"): ["closed"]}, "throws", "no_good"),
         "c-throws-same-file": ({file("first"): None}, "throws", "no_good"),
         "a-home": ({file("fresh"): ["home"]}, "good", "no_call"),
+        "a-two-homes": ({file("fresh"): ["home", "home2"]}, "good", "no_call"),
         "ab-home-and-wrong": ({file("fresh"): ["home", "wrong"]}, "good", "no_good"),
         "ab-home-in-two-files": ({file("fresh"): ["home"], file("other"): ["wrong"]}, "good", "no_good"),
         "c-prints-new-home": ({file("fresh"): ["home"]}, "bad", "no_good"),
@@ -228,15 +230,20 @@ def chains():
         "with-env": (f"X=1 {A} && X=2 {B}", {}, code(a=0), code(a=0, b=0), "no_good"),
         "quoted": ("node --test \\\"a.test.js\\\" && node --test 'b.test.js'", {}, code(a=0), code(a=0, b=0), "no_good"),
         "same-test-name": (f"{A} && node --test same.test.js", {}, code(a=0), code(a=0, b=0), "no_good"),
+        "escaped-last-breaks": (f'{A} && Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js', {}, code(a=0), code(a=0, b=0), "no_good"),
+        "escaped-first-breaks": (f'{A} && Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js', {}, code(b=0), code(a=0, b=0), "no_good"),
+        "escaped-old": (f'Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js && {A}', {}, code(a=0, b=0), code(a=0, b=0, extra="// note\n"), "failed_before"),
+        "escaped-only-last": (f'{A} && Y="{{ QgQ: {{ QlQ: 1}} }}" node --test y.test.js', {}, code(), code(b=0), "no_good"),
         "no-plain-chain": (f"cd . && {A} && {B}", {}, code(a=0), code(a=0, b=0), "no_good"),
         "pretest": (f"{A} && {B}", dict(pretest="node lint.js"), code(a=0), code(a=0, b=0), "no_good"),
         "three-one-new": (f"node lint.js && {A} && {B}", {}, code(a=0, extra=var), code(a=0, b=0, extra=var), "no_good"),
     }
+    files["y.test.js"] = H + "\ntest('the value arrives', () => {\n  expect(process.env.Y).toBe('{ \"g\": { \"l\": 1} }');\n});\n" + t("last", "b")
     files["same.test.js"] = H + t("first", "b")
     for name, (script, more, before, now, expect) in list.items():
         d = work / name
         d.mkdir()
-        write(d, files | {"lib.js": before, "package.json": json.dumps(dict(name="app", scripts=dict(more, test=script.replace('\\"', '"'))), indent=1)})
+        write(d, files | {"lib.js": before, "package.json": json.dumps(dict(name="app", scripts=dict(more, test=script.replace('\\"', '"').replace("Q", '\\"'))), indent=1)})
         run("git init -q -b main", d)
         commit(d, "base")
         write(d, {"lib.js": now})
