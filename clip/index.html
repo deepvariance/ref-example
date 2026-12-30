@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground:#120b22; --ink:#f6f2ff; --soft:#b9a9dc; --panel:#1d1236; --edge:#3c2a66; --good:#7ee2a8; --bad:#ff7d7d; --mark:#b48cff; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html,body { width:1920px; height:1080px; overflow:hidden; background:var(--ground); }
+      #root { position:relative; width:1920px; height:1080px; overflow:hidden; color:var(--ink); font-family:"Inter",sans-serif; background:radial-gradient(1200px 800px at 50% 40%, #2a1853 0%, var(--ground) 72%); }
+      .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+      .small { font-size:44px; color:var(--soft); font-weight:500; }
+      .bubble { margin-top:44px; background:var(--panel); border:2px solid var(--edge); border-radius:36px; padding:44px 72px; font-size:84px; font-weight:700; letter-spacing:-0.02em; }
+      .term { width:1400px; background:#0c0718; border:2px solid var(--edge); border-radius:24px; overflow:hidden; text-align:left; font-family:"JetBrains Mono",monospace; }
+      .bar { height:58px; background:var(--panel); display:flex; gap:14px; align-items:center; padding-left:26px; }
+      .dot { width:18px; height:18px; border-radius:50%; background:var(--edge); }
+      .body { padding:44px 48px 50px; font-size:40px; line-height:1.6; min-height:210px; }
+      .p { color:var(--mark); }
+      .verdict { font-family:"Inter",sans-serif; font-size:210px; font-weight:900; letter-spacing:-0.04em; line-height:1; }
+      .why { margin-top:40px; font-size:50px; font-weight:500; line-height:1.4; }
+      .foot { position:absolute; bottom:56px; left:0; right:0; text-align:center; font-size:30px; color:var(--soft); }
+      .code { font-family:"JetBrains Mono",monospace; font-size:56px; background:#0c0718; border:2px solid var(--edge); border-radius:20px; padding:30px 50px; margin-top:48px; }
+      .bad { color:var(--bad); } .good { color:var(--good); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="s1" class="scene clip" data-start="0" data-duration="3" data-track-index="0">
+        <div id="a1" class="small">Your coding agent says</div>
+        <div id="a2" class="bubble">Done. Everything works.</div>
+      </div>
+      <div id="s2" class="scene clip" data-start="3" data-duration="3" data-track-index="0">
+        <div id="b0" class="small" style="margin-bottom:44px">Ask the ref.</div>
+        <div id="b1" class="term"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+          <div class="body"><span class="p">$ </span><span id="cmd"></span><div id="run" style="color:var(--soft)">Running your project's tests…</div></div></div>
+      </div>
+      <div id="s3" class="scene clip" data-start="6" data-duration="3.6" data-track-index="0">
+        <div id="c1" class="verdict bad">NO GOOD</div>
+        <div id="c2" class="why">1 test fails: takes off a discount<br /><span style="color:var(--soft)">It passed at the last commit.</span></div>
+      </div>
+      <div id="s4" class="scene clip" data-start="9.6" data-duration="2.4" data-track-index="0">
+        <div id="d0" class="small" style="margin-bottom:36px">One line corrected</div>
+        <div id="d1" class="verdict good">TOUCHDOWN</div>
+        <div id="d2" class="why">3 tests pass</div>
+      </div>
+      <div id="s5" class="scene clip" data-start="12" data-duration="3" data-track-index="0">
+        <img id="e0" src="assets/logo.png" alt="" style="height:210px" />
+        <div id="e1" class="code">npx @deepvariance/touchdown ref</div>
+        <div id="e2" class="why">No key. No model. Works after any agent.</div>
+        <div id="e3" class="small" style="margin-top:22px;font-size:38px">Open source: github.com/deepvariance/touchdown</div>
+      </div>
+      <div id="note" class="foot clip" data-start="6" data-duration="6" data-track-index="1">A small sample project. We broke one line on purpose.</div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const up = (id, t) => tl.fromTo(id, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, t);
+      const hit = (id, t) => tl.fromTo(id, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: 0.32, ease: "power4.out" }, t);
+      up("#a1", 0.05); up("#a2", 0.5);
+      up("#b0", 3.05); up("#b1", 3.15);
+      const text = "npx @deepvariance/touchdown ref", o = { n: 0 }, cmd = document.getElementById("cmd");
+      tl.to(o, { n: text.length, duration: 1.1, ease: "none", onUpdate: () => { cmd.textContent = text.slice(0, Math.round(o.n)); } }, 3.6);
+      tl.fromTo("#run", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 4.9);
+      hit("#c1", 6.05); up("#c2", 6.6); tl.fromTo("#note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 6.6);
+      up("#d0", 9.65); hit("#d1", 9.95); up("#d2", 10.4);
+      up("#e0", 12.05); up("#e1", 12.25); up("#e2", 12.5); up("#e3", 12.7);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
